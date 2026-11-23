@@ -6,6 +6,7 @@ const WIZZ_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yiZxbJsH2sOfctOYLlQo-w_C7J
 
 function wizzPublicCardImage(storagePath) {
   if (!storagePath) return null;
+  if (/^https?:\/\//i.test(storagePath)) return storagePath;
   const safePath = storagePath.split("/").map(encodeURIComponent).join("/");
   return WIZZ_SUPABASE_URL + "/storage/v1/object/public/Card-photos/" + safePath;
 }
@@ -55,7 +56,6 @@ async function loadWizzCatalog() {
         };
       });
     }
-    // Keep the current demo catalog visible until the real cards are published.
     return await fetch("catalog.json").then(response => {
       if (!response.ok) throw new Error("No se pudo cargar el catálogo de respaldo");
       return response.json();
