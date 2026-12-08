@@ -37,6 +37,8 @@ async function loadWizzCatalog() {
         const photos = (card.card_images || [])
           .slice()
           .sort((a, b) => (a.display_order || 0) - (b.display_order || 0))
+          // Si una cara tiene versión optimizada (.webp), se muestra solo esa.
+          .filter((photo, _, all) => /\.webp$/i.test(photo.storage_path) || !all.some(other => other.display_order === photo.display_order && /\.webp$/i.test(other.storage_path)))
           .map(photo => wizzPublicCardImage(photo.storage_path))
           .filter(Boolean);
         return {
