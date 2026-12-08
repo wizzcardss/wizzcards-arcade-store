@@ -26,6 +26,7 @@ function fill(select, first, values) {
 function fillFilters() {
   if (filled || !data.length) return;
   filled = true;
+  startShowcase();
   const unique = list => [...new Set(list.filter(Boolean))].sort((a, b) => a.localeCompare(b));
   fill($('f-cat'), 'Todas', unique(data.map(p => p.category)));
   $('f-cat').options[0].value = 'Todas';
@@ -82,3 +83,29 @@ update = function () {
 
 // Tocar fuera del menú lo cierra.
 document.addEventListener('click', e => { if ($('menu').classList.contains('open') && !e.target.closest('#menu, #burger')) { e.preventDefault(); e.stopPropagation(); closeMenu(); } }, true);
+
+// ---- Carrusel de destacadas ----
+function startShowcase() {
+  const usable = data.filter(p => p.imageFront && p.stock > 0 && !isPageLot(p));
+  let list = usable.filter(p => p.featured);
+  if (list.length < 3) list = [...usable].sort((a, b) => b.price - a.price);
+  list = list.slice(0, 8);
+  const box = $('showcase');
+  if (!list.length) { box.hidden = true; return; }
+  let index = 0;
+  const show = () => {
+    const p = list[index];
+    $('sc-img').src = p.imageFront;
+    $('sc-img').alt = p.name;
+    $('sc-link').href = 'product.html?id=' + encodeURIComponent(p.id);
+    $('sc-name').textContent = p.name;
+    $('sc-price').textContent = clp(p.price);
+    box.classList.remove('fade');
+  };
+  const move = step => { index = (index + step + list.length) % list.length; box.classList.add('fade'); setTimeout(show, 250); };
+  $('sc-prev').onclick = () => move(-1);
+  $('sc-next').onclick = () => move(1);
+  show();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    setInterval(() => { if (!document.hidden && !box.matches(':hover, :focus-within')) move(1); }, 3500);
+}
