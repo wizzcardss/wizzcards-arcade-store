@@ -9,8 +9,9 @@ Ejecuta `python3 -m http.server 8000` en esta carpeta y abre `http://localhost:8
 Edita `catalog.json`. Precio expresado en CLP. Los ID WIYV enlazan con las fichas de Jira. El catálogo actual es una selección inicial, no una sincronización en vivo.
 
 ## Recursos visuales
-- `assets/wizzcards-grok-splash.png`: pantalla de bienvenida aprobada.
-- `assets/grok-mascot.png`: mascota para la sección principal.
+- `assets/wizzcards-coleccionables-splash.webp`: pantalla de bienvenida (solo se muestra en la primera visita).
+- `assets/compartir.jpg`: imagen de vista previa al compartir el enlace (1200×630).
+- `assets/mil/`: páginas de "Cartas a $1.000" en WEBP.
 
-## Pendiente antes de publicar
-Confirmar stock y estado de venta; sustituir ilustraciones de cartas por fotos originales; definir WhatsApp, despacho, privacidad y cambios. Esta versión no cobra en línea ni reserva inventario en Jira.
+## Contacto y envíos
+WhatsApp +56 9 4567 8616. Envíos por Starken y Bluexpress.

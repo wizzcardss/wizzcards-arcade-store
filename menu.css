@@ -57,3 +57,11 @@ html{scroll-padding-top:80px}
 .showcase-btn{position:absolute;top:50%;transform:translateY(-50%);background:#0d182bcc;color:#fff;border:1px solid var(--cyan);font-size:26px;line-height:1;padding:8px 11px}
 .showcase-btn.prev{left:8px}.showcase-btn.next{right:8px}
 @media(prefers-reduced-motion:reduce){.showcase img{transition:none}}
+/* Botón flotante de WhatsApp */
+.wa-float{position:fixed;right:18px;bottom:18px;z-index:8;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 4px 16px #0008,0 0 0 3px #050914;transition:transform .15s}
+.wa-float:hover,.wa-float:focus-visible{transform:scale(1.08);outline:2px solid var(--cyan);outline-offset:3px}
+.toast{bottom:90px;transform:translate(-50%,240px)}.toast.show{transform:translate(-50%,0)}
+.howto h3{font:11px 'Press Start 2P';color:var(--cyan);margin-top:26px;line-height:1.7}
+.howto a,.footer a{color:var(--cyan)}
+.privacy{font-size:13px;margin:4px 0 12px}
+@media(max-width:520px){.wa-float{width:52px;height:52px;right:12px;bottom:12px}}

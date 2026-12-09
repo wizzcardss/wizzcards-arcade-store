@@ -11,7 +11,8 @@ function wizzPublicCardImage(storagePath) {
   return WIZZ_SUPABASE_URL + "/storage/v1/object/public/Card-photos/" + safePath;
 }
 
-async function loadWizzCatalog() {
+// Con onlyId se pide solo esa carta (ficha de producto), sin descargar el catálogo entero.
+async function loadWizzCatalog(onlyId) {
   const headers = {
     apikey: WIZZ_SUPABASE_PUBLISHABLE_KEY,
     Authorization: "Bearer " + WIZZ_SUPABASE_PUBLISHABLE_KEY
@@ -22,6 +23,7 @@ async function loadWizzCatalog() {
       is_published: "eq.true",
       order: "created_at.desc"
     });
+    if (onlyId && /^[0-9a-f-]{36}$/i.test(onlyId)) params.set("id", "eq." + onlyId);
     const response = await fetch(
       WIZZ_SUPABASE_URL + "/rest/v1/cards?" + params.toString(),
       { headers }

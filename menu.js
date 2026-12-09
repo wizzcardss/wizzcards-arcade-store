@@ -67,7 +67,7 @@ update = function () {
   $('total').textContent = clp(rows.reduce((t, x) => t + x.p.price * x.q, 0));
   $('items').innerHTML = rows.length ? rows.map(({ p, q }) =>
     '<div class="item">' + (p.imageFront ? '<img src="' + p.imageFront + '" alt="">' : '<span class="noimg"></span>') +
-    '<div class="info"><b>' + p.name + '</b><br><small>' + clp(p.price) + ' c/u · ' + clp(p.price * q) + '</small><br><button class="remove" data-remove="' + p.id + '">Quitar</button></div>' +
+    '<div class="info"><b>' + esc(p.name) + '</b><br><small>' + clp(p.price) + ' c/u · ' + clp(p.price * q) + '</small><br><button class="remove" data-remove="' + p.id + '">Quitar</button></div>' +
     '<div class="qty"><button data-dec="' + p.id + '" aria-label="Quitar una">−</button> ' + q + ' <button data-inc="' + p.id + '" aria-label="Agregar una">+</button></div></div>'
   ).join('') : '<p class="muted">Tu carrito está vacío.</p>';
   $('items').querySelectorAll('[data-remove]').forEach(b => b.onclick = () => { delete cart[b.dataset.remove]; save(); });
