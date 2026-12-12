@@ -1,0 +1,7 @@
+RewriteEngine On
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+# Quita www: www.wizzcards.cl -> wizzcards.cl
+RewriteCond %{HTTP_HOST} ^www\.wizzcards\.cl$ [NC]
+RewriteRule ^(.*)$ https://wizzcards.cl/$1 [R=301,L]
+# No mostrar el código del servidor de Supabase ni el README
+RewriteRule ^(supabase/|README\.md) - [F,L]
