@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <script>if(location.hostname==="wizzcardss.github.io"){location.replace("https://wizzcards.cl"+location.pathname.replace(/^\/wizzcards-arcade-store/,"")+location.search+location.hash)}</script>
-<script>try{if(localStorage.getItem("wizzSeen")==="1"||location.hash)document.documentElement.classList.add("wizz-seen")}catch(e){}</script><style>html.wizz-seen #splash{display:none}</style>
+<script>try{if(sessionStorage.getItem('wizzSeen')==="1"||location.hash)document.documentElement.classList.add("wizz-seen")}catch(e){}</script><style>html.wizz-seen #splash{display:none}</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050914"><title>WizzCards | Tienda de Coleccionables — Hunt The Rare</title>
 <meta name="description" content="Cartas de fútbol Topps, Panini y Leaf en Chile. Cartas desde $1.000, envíos por Starken y Bluexpress. Compra fácil por WhatsApp.">
@@ -42,10 +42,10 @@ const $=id=>document.getElementById(id);let data=[],cart=JSON.parse(localStorage
 const splashArt=document.querySelector('.splash-art'),enterButton=$('enter'),splashStage=document.querySelector('.splash-stage');
 function positionEnterHotspot(){if(!splashArt||!enterButton||!splashStage)return;const stage=splashStage.getBoundingClientRect();const nw=splashArt.naturalWidth||1648,nh=splashArt.naturalHeight||928;const scale=Math.min(stage.width/nw,stage.height/nh);const renderedW=nw*scale,renderedH=nh*scale;const offsetX=(stage.width-renderedW)/2,offsetY=(stage.height-renderedH)/2;enterButton.style.left=(offsetX+renderedW*0.4515)+'px';enterButton.style.top=(offsetY+renderedH*0.628)+'px';enterButton.style.width=(renderedW*0.394)+'px';enterButton.style.height=(renderedH*0.166)+'px';}
 if(splashArt){if(splashArt.complete)positionEnterHotspot();else splashArt.addEventListener('load',positionEnterHotspot,{once:true});window.addEventListener('resize',positionEnterHotspot);}
-function enterStore(keepScroll){$('splash').style.display='none';$('store-app').hidden=false;try{localStorage.setItem('wizzSeen','1')}catch(e){}start();if(!keepScroll)window.scrollTo(0,0)}
+function enterStore(keepScroll){$('splash').style.display='none';$('store-app').hidden=false;try{sessionStorage.setItem('wizzSeen','1')}catch(e){}start();if(!keepScroll)window.scrollTo(0,0)}
 enterButton.addEventListener('click',e=>{e.preventDefault();enterStore(false)});
 // La bienvenida se muestra solo la primera visita; enlaces directos (#catalogo, #carrito) entran sin pasar por ella.
-document.addEventListener('DOMContentLoaded',()=>{let seen=false;try{seen=localStorage.getItem('wizzSeen')==='1'}catch(e){}if(seen||location.hash)enterStore(true)});
+document.addEventListener('DOMContentLoaded',()=>{let seen=false;try{seen=sessionStorage.getItem('wizzSeen')==='1'}catch(e){}if(seen||location.hash)enterStore(true)});
 
 let started=false;async function start(){if(started)return;started=true;try{data=await loadWizzCatalog();chips();draw();update();if(location.hash==='#carrito')showCart();else if(location.hash){const t=document.querySelector(location.hash);if(t)t.scrollIntoView()}await syncCartStock(false)}catch(e){console.error(e);$('grid').textContent='No pudimos cargar el catálogo. Recarga la página.'}}
 async function syncCartStock(showMessage=true){
