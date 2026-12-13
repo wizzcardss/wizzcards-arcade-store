@@ -9,7 +9,13 @@
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let list = [], index = 0;
 
-  const thumb = v => 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg';
+  // Imagen grande nítida: WEBP de 640 px en celular y 1280 px en pantallas anchas (solo se baja la del video visible).
+  // Si el video no tiene esas versiones, se usa la miniatura estándar.
+  const poster = v => {
+    const id = encodeURIComponent(v.id), w = 'https://i.ytimg.com/vi_webp/' + id + '/';
+    return '<img alt="" decoding="async" srcset="' + w + 'sddefault.webp 640w, ' + w + 'maxresdefault.webp 1280w" sizes="(max-width: 940px) 100vw, 900px"' +
+      ' src="' + w + 'maxresdefault.webp" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg\'">';
+  };
 
   function show(i, play) {
     index = (i + list.length) % list.length;
@@ -18,7 +24,7 @@
     stage.innerHTML = play
       ? '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(v.id) + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="' + esc(v.title) +
         '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'
-      : '<button class="vc-poster" aria-label="Reproducir: ' + esc(v.title) + '"><img alt="" src="' + thumb(v) + '"><span class="vid-play" aria-hidden="true">▶</span></button>';
+      : '<button class="vc-poster" aria-label="Reproducir: ' + esc(v.title) + '">' + poster(v) + '<span class="vid-play" aria-hidden="true">▶</span></button>';
     if (!play) stage.querySelector('.vc-poster').onclick = () => show(index, true);
     box.querySelector('.vc-title').textContent = v.title;
     box.querySelector('.vc-count').textContent = (index + 1) + ' / ' + list.length;
