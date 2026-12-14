@@ -1,4 +1,4 @@
-/* Menú, filtros, carrito y "ver más" */
+/* Menú, filtros, carrito, "ver más", destacadas, WhatsApp y videos */
 html{scroll-padding-top:80px}
 .nav{gap:12px}
 .menu{display:flex;gap:6px;margin-left:auto}
@@ -6,20 +6,18 @@ html{scroll-padding-top:80px}
 .menu a:hover,.menu a:focus-visible{border-color:var(--cyan);background:#123e7d;color:#fff}
 .burger{display:none;background:var(--panel);color:#fff;border:1px solid var(--cyan);font-size:22px;line-height:1;padding:8px 12px}
 @media(max-width:900px){
-  .burger{display:block}
+  .burger{display:block;position:relative;z-index:8}
   .brand{margin-right:auto}
   .menu{position:fixed;top:0;left:0;height:100dvh;width:min(290px,82vw);flex-direction:column;background:#0d182b;border-right:1px solid var(--cyan);padding:76px 16px;transform:translateX(-110%);visibility:hidden;transition:.22s;z-index:7}
   .menu.open{transform:none;visibility:visible;box-shadow:0 0 0 100vw #000a}
   .menu a{padding:14px 12px;font-size:20px;border-bottom:1px solid var(--line)}
-  .burger{position:relative;z-index:8}
 }
 @media(max-width:420px){.brand{font-size:11px}.cartbtn{font-size:14px;padding:9px 10px}}
 
-#chips{display:none}
 .tools{grid-template-columns:1fr auto 210px}
 .tools select,.filters select{appearance:none;cursor:pointer;padding:12px 36px 12px 12px;color:#fff;border:1px solid var(--line);background:var(--panel) linear-gradient(45deg,transparent 50%,var(--cyan) 50%) calc(100% - 18px) 55%/6px 6px no-repeat;background-image:linear-gradient(45deg,transparent 50%,var(--cyan) 50%),linear-gradient(135deg,var(--cyan) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat}
 .tools select:hover,.filters select:hover{border-color:var(--cyan)}
-.filterbtn{background:var(--panel);color:#fff;border:1px solid var(--cyan);padding:12px 18px;font-weight:700}
+.filterbtn{background:var(--panel);color:#fff;border:1px solid var(--cyan);padding:12px 18px;font-weight:700;white-space:nowrap}
 .filters{display:none;grid-template-columns:repeat(4,1fr) auto;gap:10px;align-items:end;margin-bottom:18px;padding:14px;background:#0d182b;border:1px solid var(--line)}
 .filters.open{display:grid}
 .filters label{font-size:14px;color:var(--muted);min-width:0}
@@ -42,7 +40,6 @@ html{scroll-padding-top:80px}
 .howto h2{font:14px 'Press Start 2P';line-height:1.7}
 .howto ol{padding-left:22px;line-height:1.8;color:#bdcce1}
 @media(prefers-reduced-motion:reduce){.cartbtn.bump{animation:none}.menu{transition:none}}
-.filterbtn{white-space:nowrap}
 
 /* Carrusel de destacadas */
 .showcase{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 44px;background:radial-gradient(circle at 50% 40%,#28558e,#0c1425 72%);border:2px solid var(--cyan);box-shadow:8px 8px #031b40}
@@ -60,7 +57,6 @@ html{scroll-padding-top:80px}
 /* Botón flotante de WhatsApp */
 .wa-float{position:fixed;right:18px;bottom:18px;z-index:8;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 4px 16px #0008,0 0 0 3px #050914;transition:transform .15s}
 .wa-float:hover,.wa-float:focus-visible{transform:scale(1.08);outline:2px solid var(--cyan);outline-offset:3px}
-.toast{bottom:90px;transform:translate(-50%,240px)}.toast.show{transform:translate(-50%,0)}
 .howto h3{font:11px 'Press Start 2P';color:var(--cyan);margin-top:26px;line-height:1.7}
 .howto a,.footer a{color:var(--cyan)}
 .privacy{font-size:13px;margin:4px 0 12px}

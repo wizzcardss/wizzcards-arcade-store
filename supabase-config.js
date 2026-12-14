@@ -3,6 +3,7 @@
 // Never place a service_role or secret key in browser code.
 const WIZZ_SUPABASE_URL = "https://vvrfjlsfhbivpbnweujk.supabase.co";
 const WIZZ_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yiZxbJsH2sOfctOYLlQo-w_C7JOAV_a";
+const WIZZ_HEADERS = { apikey: WIZZ_SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + WIZZ_SUPABASE_PUBLISHABLE_KEY };
 
 function wizzPublicCardImage(storagePath) {
   if (!storagePath) return null;
@@ -13,10 +14,6 @@ function wizzPublicCardImage(storagePath) {
 
 // Con onlyId se pide solo esa carta (ficha de producto), sin descargar el catálogo entero.
 async function loadWizzCatalog(onlyId) {
-  const headers = {
-    apikey: WIZZ_SUPABASE_PUBLISHABLE_KEY,
-    Authorization: "Bearer " + WIZZ_SUPABASE_PUBLISHABLE_KEY
-  };
   try {
     const params = new URLSearchParams({
       select: "id,title,player_name,team_name,card_number,variant,serial_number,sale_price_clp,is_featured,description,categories(name),collections(name,brand),card_images(storage_path,alt_text,display_order),inventory(quantity_available)",
@@ -26,7 +23,7 @@ async function loadWizzCatalog(onlyId) {
     if (onlyId && /^[0-9a-f-]{36}$/i.test(onlyId)) params.set("id", "eq." + onlyId);
     const response = await fetch(
       WIZZ_SUPABASE_URL + "/rest/v1/cards?" + params.toString(),
-      { headers }
+      { headers: WIZZ_HEADERS }
     );
     if (!response.ok) {
       const detail = await response.text();
@@ -60,19 +57,19 @@ async function loadWizzCatalog(onlyId) {
         };
       });
     }
-    return await fetch("catalog.json").then(response => {
-      if (!response.ok) throw new Error("No se pudo cargar el catálogo de respaldo");
-      return response.json();
-    });
+    return await loadBackupCatalog(new Error("No se pudo cargar el catálogo de respaldo"));
   } catch (error) {
     console.error("No se pudo consultar Supabase; se usa el catálogo de respaldo.", error);
-    return await fetch("catalog.json").then(response => {
-      if (!response.ok) throw error;
-      return response.json();
-    });
+    return await loadBackupCatalog(error);
   }
 }
 
+// Catálogo de respaldo (catalog.json) por si Supabase no responde o no hay cartas publicadas.
+async function loadBackupCatalog(errorIfMissing) {
+  const response = await fetch("catalog.json");
+  if (!response.ok) throw errorIfMissing;
+  return response.json();
+}
 
 // Always verify the live database stock before adding or submitting a cart.
 // Missing inventory rows and cards outside the published database are treated as unavailable.
@@ -88,10 +85,7 @@ async function getWizzStockSnapshot(cardIds) {
     "cards.is_published": "eq.true"
   });
   const response = await fetch(WIZZ_SUPABASE_URL + "/rest/v1/inventory?" + params.toString(), {
-    headers: {
-      apikey: WIZZ_SUPABASE_PUBLISHABLE_KEY,
-      Authorization: "Bearer " + WIZZ_SUPABASE_PUBLISHABLE_KEY
-    },
+    headers: WIZZ_HEADERS,
     cache: "no-store"
   });
   if (!response.ok) throw new Error("No se pudo verificar el inventario (" + response.status + ")");

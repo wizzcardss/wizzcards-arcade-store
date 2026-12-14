@@ -1,17 +1,26 @@
 # WizzCards Arcade Store
 
-Tienda estática con pantalla de bienvenida, catálogo por categoría, búsqueda, ordenamiento, carrito persistente y generación de pedido.
+Tienda estática de WizzCards (https://wizzcards.cl): pantalla de bienvenida, catálogo con búsqueda y filtros, carrito, pedido por correo, ficha de cada carta y sección de videos de YouTube.
 
-## Ejecutar localmente
-Ejecuta `python3 -m http.server 8000` en esta carpeta y abre `http://localhost:8000`.
+## Archivos
+- `index.html`: tienda (bienvenida, catálogo, carrito y pedido).
+- `menu.js` / `menu.css`: menú, filtros, "ver más", carrusel de destacadas, botón de WhatsApp y estilos de videos.
+- `videos.js`: carrusel de videos del canal de YouTube.
+- `product.html`: ficha de una carta (`product.html?id=...`).
+- `admin.html`: subida de fotos de cartas (requiere iniciar sesión).
+- `supabase-config.js`: conexión pública a Supabase (solo la llave publicable).
+- `catalog.json`: catálogo de respaldo si Supabase no responde.
+- `sitemap.php` (servido como `sitemap.xml`), `robots.txt`, `.htaccess`: SEO y reglas del servidor.
+- `supabase/functions/`: copia del código de la función de pedidos (no se publica en la web).
 
-## Catálogo
-Edita `catalog.json`. Precio expresado en CLP. Los ID WIYV enlazan con las fichas de Jira. El catálogo actual es una selección inicial, no una sincronización en vivo.
+## Datos
+Las cartas, fotos y stock vienen de Supabase. Las imágenes de `assets/mil/` las usan las cartas de "Cartas a $1.000" desde la base de datos: no borrarlas.
 
-## Recursos visuales
-- `assets/wizzcards-coleccionables-splash.webp`: pantalla de bienvenida (solo se muestra en la primera visita).
-- `assets/compartir.jpg`: imagen de vista previa al compartir el enlace (1200×630).
-- `assets/mil/`: páginas de "Cartas a $1.000" en WEBP.
+## Publicar
+Se sube a `main` en GitHub y se publica en Plesk (wizzcards.cl > Git > "Pull ahora").
+
+## Probar localmente
+`python3 -m http.server 8000` en esta carpeta y abre `http://localhost:8000`.
 
 ## Contacto y envíos
 WhatsApp +56 9 4567 8616. Envíos por Starken y Bluexpress.

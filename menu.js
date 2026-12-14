@@ -1,6 +1,6 @@
-// Menú, filtros, carrito y "ver más". Usa $, data, cart, category, clp, draw y chips de index.html.
+// Menú, filtros, "ver más" y carrusel de destacadas. Usa $, data, category, clp y draw de index.html.
 const PAGE = 12;
-let shown = PAGE, lastKey = '', filled = false, lastCount = null;
+let shown = PAGE, lastKey = '', filled = false;
 const isPageLot = p => /\$1\.000/.test(p.category);
 
 // ---- Menú ----
@@ -13,7 +13,7 @@ $('menu').addEventListener('click', e => {
     clearFilters();
     category = link.dataset.go === 'mil' ? ((data.find(isPageLot) || {}).category || 'Todas') : 'Todas';
     $('f-cat').value = category;
-    chips(); draw();
+    draw();
   }
   closeMenu();
 });
@@ -44,9 +44,9 @@ function wizzFilter(list) {
   return list.filter(p => (!team || p.team === team) && p.price >= min && p.price <= (max || Infinity) && (!stock || p.stock > 0));
 }
 $('filterbtn').onclick = () => { $('filterbtn').setAttribute('aria-expanded', $('filters').classList.toggle('open')); draw(); };
-$('f-cat').onchange = () => { category = $('f-cat').value; chips(); draw(); };
+$('f-cat').onchange = () => { category = $('f-cat').value; draw(); };
 ['f-team', 'f-price', 'f-stock'].forEach(id => $(id).onchange = draw);
-$('f-clear').onclick = () => { clearFilters(); category = 'Todas'; $('f-cat').value = category; chips(); draw(); };
+$('f-clear').onclick = () => { clearFilters(); category = 'Todas'; $('f-cat').value = category; draw(); };
 
 // ---- Ver más ----
 function wizzPage(list) {
@@ -58,28 +58,6 @@ function wizzPage(list) {
   return list.slice(0, shown);
 }
 $('more').onclick = () => { shown += PAGE; draw(); };
-
-// ---- Carrito (reemplaza al update original) ----
-update = function () {
-  const rows = Object.entries(cart).map(([id, q]) => ({ p: data.find(p => p.id === id), q })).filter(x => x.p);
-  const count = rows.reduce((t, x) => t + x.q, 0);
-  $('count').textContent = count;
-  $('total').textContent = clp(rows.reduce((t, x) => t + x.p.price * x.q, 0));
-  $('items').innerHTML = rows.length ? rows.map(({ p, q }) =>
-    '<div class="item">' + (p.imageFront ? '<img src="' + p.imageFront + '" alt="">' : '<span class="noimg"></span>') +
-    '<div class="info"><b>' + esc(p.name) + '</b><br><small>' + clp(p.price) + ' c/u · ' + clp(p.price * q) + '</small><br><button class="remove" data-remove="' + p.id + '">Quitar</button></div>' +
-    '<div class="qty"><button data-dec="' + p.id + '" aria-label="Quitar una">−</button> ' + q + ' <button data-inc="' + p.id + '" aria-label="Agregar una">+</button></div></div>'
-  ).join('') : '<p class="muted">Tu carrito está vacío.</p>';
-  $('items').querySelectorAll('[data-remove]').forEach(b => b.onclick = () => { delete cart[b.dataset.remove]; save(); });
-  $('items').querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { if (--cart[b.dataset.dec] <= 0) delete cart[b.dataset.dec]; save(); });
-  $('items').querySelectorAll('[data-inc]').forEach(b => b.onclick = () => addCartItem(b.dataset.inc));
-  $('checkout').disabled = !rows.length;
-  if (lastCount !== null && count > lastCount) {
-    const button = $('open');
-    button.classList.remove('bump'); void button.offsetWidth; button.classList.add('bump');
-  }
-  lastCount = count;
-};
 
 // Tocar fuera del menú lo cierra.
 document.addEventListener('click', e => { if ($('menu').classList.contains('open') && !e.target.closest('#menu, #burger')) { e.preventDefault(); e.stopPropagation(); closeMenu(); } }, true);
