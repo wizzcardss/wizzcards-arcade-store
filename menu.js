@@ -1,4 +1,4 @@
-// Menú (categorías por deporte y vista de cartas vendidas), filtros, "ver más", estrellas y carrusel de destacadas. Usa $, data, category, clp y draw de index.html.
+// Menú (categorías por deporte y vista de cartas vendidas), filtros, "ver más" y abanico de estrellas de la portada. Usa $, data, category, clp y draw de index.html.
 const PAGE = 12;
 let shown = PAGE, lastKey = '', filled = false;
 let view = location.hash === '#vendidas' ? 'vendidas' : 'disponibles';
@@ -7,7 +7,7 @@ const isPageLot = p => /\$1\.000/.test(p.category);
 const SPORTS = ['Fútbol', 'Béisbol', 'Básquetbol'];
 let sport = '', starsOnly = false; // deporte elegido en "Categorías" y subcategoría "Estrellas y leyendas"
 
-// ---- Estrellas y leyendas: van primero en el catálogo, en el carrusel y en su fila ----
+// ---- Estrellas y leyendas: van primero en el catálogo y en el abanico de la portada ----
 const STARS = [[/messi/, 60], [/cristiano/, 50], [/haaland/, 40], [/mbappe/, 30], [/nazario/, 20],
   [/\bpele\b|maradona|ronaldinho|zidane|beckham|ronaldo|legend|leyenda|\bicon\b/, 10]];
 const starText = p => [p.name, p.variant, p.collection].join(' ').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
@@ -97,7 +97,6 @@ function fillFilters() {
   filled = true;
   fillSports();
   startShowcase();
-  fillStars();
   const unique = list => [...new Set(list.filter(Boolean))].sort((a, b) => a.localeCompare(b));
   fill($('f-cat'), 'Todas', unique(data.map(p => p.category)));
   $('f-cat').options[0].value = 'Todas';
@@ -146,73 +145,45 @@ $('more').onclick = () => { shown += PAGE; draw(); };
 // Tocar fuera del menú lo cierra.
 document.addEventListener('click', e => { if ($('menu').classList.contains('open') && !e.target.closest('#menu, #burger')) { e.preventDefault(); e.stopPropagation(); closeMenu(); } }, true);
 
-// ---- Carrusel de destacadas ----
+// ---- Abanico de estrellas en la portada: pasa solo, se arrastra (mouse o dedo) y los puntos llevan a cada carta ----
 function startShowcase() {
   let list = starCards();
   if (list.length < 3) list = data.filter(p => p.imageFront && p.stock > 0 && !isPageLot(p)).sort((a, b) => wizzRank(b) - wizzRank(a) || b.price - a.price);
   list = list.slice(0, 10);
-  const box = $('showcase');
-  if (!list.length) { box.hidden = true; return; }
-  let index = 0;
-  const show = () => {
-    const p = list[index];
-    $('sc-img').src = p.imageFront;
-    $('sc-img').alt = p.name;
-    $('sc-link').href = 'product.html?id=' + encodeURIComponent(p.id);
-    $('sc-name').textContent = p.name;
-    $('sc-price').textContent = clp(p.price);
-    box.classList.remove('fade');
+  const box = $('showcase'), fan = $('fan'), n = list.length;
+  if (n < 3) return;
+  box.hidden = false;
+  fan.innerHTML = list.map(p => '<a class="fan-card" draggable="false" href="product.html?id=' + encodeURIComponent(p.id) + '"><img src="' + p.imageFront + '" alt="Carta ' + esc(p.name) + '" draggable="false"></a>').join('');
+  $('sc-dots').innerHTML = list.map((p, i) => '<button aria-label="Ver ' + esc(p.name) + '"></button>').join('');
+  const cards = [...fan.children], dots = [...$('sc-dots').children];
+  let index = 0, touched = 0, drag = null, moved = false;
+  const show = i => {
+    index = (i + n) % n;
+    cards.forEach((c, k) => c.className = 'fan-card' + (k === index ? ' is-center' : k === (index + n - 1) % n ? ' is-left' : k === (index + 1) % n ? ' is-right' : ''));
+    dots.forEach((d, k) => d.classList.toggle('on', k === index));
+    $('sc-name').textContent = list[index].name;
+    $('sc-price').textContent = clp(list[index].price);
   };
-  const move = step => { index = (index + step + list.length) % list.length; box.classList.add('fade'); setTimeout(show, 250); };
-  $('sc-prev').onclick = () => move(-1);
-  $('sc-next').onclick = () => move(1);
-  show();
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setInterval(() => { if (!document.hidden && !box.matches(':hover, :focus-within')) move(1); }, 3500);
-}
-
-// ---- Fila de estrellas bajo la portada: de 4 en 4, con puntos para pasar ----
-function fillStars() {
-  const list = starCards().slice(0, 20), track = $('stars-row'), dots = $('stars-dots');
-  $('estrellas').hidden = !list.length;
-  const pages = [];
-  for (let i = 0; i < list.length; i += 4) pages.push(list.slice(i, i + 4));
-  track.innerHTML = pages.map(page => '<div class="stars-page">' + page.map(p => '<a class="star-card" href="product.html?id=' + encodeURIComponent(p.id) + '"><img loading="lazy" decoding="async" src="' + p.imageFront + '" alt="Carta ' + esc(p.name) + '"><b>' + esc(p.name) + '</b><span>' + clp(p.price) + '</span></a>').join('') + '</div>').join('');
-  dots.innerHTML = pages.length > 1 ? pages.map((_, i) => '<button aria-label="Ver grupo ' + (i + 1) + '"' + (i ? '' : ' class="on"') + '></button>').join('') : '';
-  const buttons = [...dots.children];
-  buttons.forEach((b, i) => b.onclick = () => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }));
-  const at = () => Math.round(track.scrollLeft / track.clientWidth);
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // con "reducir movimiento" se cambia sin deslizar
-  const go = i => track.scrollTo({ left: i * track.clientWidth, behavior: calm ? 'auto' : 'smooth' });
-  track.onscroll = () => buttons.forEach((b, i) => b.classList.toggle('on', i === at()));
-  if (pages.length < 2) return;
-  // Arrastrar con el mouse (en el celular el dedo ya desliza solo).
-  let drag = null, moved = false, touched = 0;
-  track.addEventListener('pointerdown', e => {
-    touched = Date.now();
-    if (e.pointerType !== 'mouse' || e.button) return;
-    drag = { x: e.clientX, left: track.scrollLeft }; moved = false;
-  });
+  dots.forEach((d, k) => d.onclick = () => { touched = Date.now(); show(k); });
+  fan.addEventListener('dragstart', e => e.preventDefault());
+  fan.addEventListener('pointerdown', e => { touched = Date.now(); if (e.button) return; drag = e.clientX; moved = false; });
   addEventListener('pointermove', e => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x;
-    if (!moved && Math.abs(dx) > 5) { moved = true; track.classList.add('dragging'); }
-    if (moved) track.scrollLeft = drag.left - dx;
+    if (drag === null || moved || Math.abs(e.clientX - drag) < 40) return;
+    moved = true; fan.classList.add('dragging');
+    show(index + (e.clientX < drag ? 1 : -1));
   });
-  addEventListener('pointerup', () => {
-    if (!drag) return;
-    if (!moved) { drag = null; return; }
-    const dx = track.scrollLeft - drag.left, page = Math.round(drag.left / track.clientWidth);
-    drag = null; touched = Date.now();
-    go(Math.max(0, Math.min(pages.length - 1, page + (dx > 60 ? 1 : dx < -60 ? -1 : 0))));
-    setTimeout(() => track.classList.remove('dragging'), 450); // tras el deslizamiento, vuelve el ajuste por página
+  addEventListener('pointerup', () => { drag = null; touched = Date.now(); setTimeout(() => fan.classList.remove('dragging')); });
+  addEventListener('pointercancel', () => { drag = null; fan.classList.remove('dragging'); });
+  // Tocar una carta de los costados la trae al centro; la del centro abre su ficha.
+  fan.addEventListener('click', e => {
+    const card = e.target.closest('.fan-card');
+    if (moved) { e.preventDefault(); moved = false; return; }
+    if (card && !card.classList.contains('is-center')) { e.preventDefault(); touched = Date.now(); show(cards.indexOf(card)); }
   });
-  track.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
-  track.addEventListener('dragstart', e => e.preventDefault());
-  buttons.forEach(b => b.addEventListener('click', () => { touched = Date.now(); }));
-  // Pasa solo cada 4 segundos; se detiene mientras el cliente lo mira con el mouse, lo arrastra o lo acaba de tocar.
+  show(0);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   setInterval(() => {
-    if (document.hidden || drag || track.matches(':hover') || Date.now() - touched < 6000) return;
-    go((at() + 1) % pages.length);
-  }, calm ? 6000 : 4000);
+    if (document.hidden || drag !== null || fan.matches(':hover') || Date.now() - touched < 6000) return;
+    show(index + 1);
+  }, calm ? 6000 : 3500);
 }
