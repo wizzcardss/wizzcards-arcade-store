@@ -51,8 +51,8 @@ html{scroll-padding-top:80px}
 .fan-card img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 12px 20px #000c);-webkit-user-drag:none}
 .fan-card.is-center{transform:translateX(-50%) scale(1.06);opacity:1;z-index:3;pointer-events:auto}
 .fan-card.is-center img{filter:drop-shadow(0 0 22px #25d9ffaa) drop-shadow(0 14px 22px #000c)}
-.fan-card.is-left{transform:translateX(-104%) translateY(22px) rotate(-9deg) scale(.8);opacity:1;z-index:2;pointer-events:auto;filter:brightness(.8)}
-.fan-card.is-right{transform:translateX(4%) translateY(22px) rotate(9deg) scale(.8);opacity:1;z-index:2;pointer-events:auto;filter:brightness(.8)}
+.fan-card.is-left{transform:translateX(-122%) translateY(26px) rotate(-11deg) scale(.84);opacity:1;z-index:2;pointer-events:auto;filter:brightness(.8)}
+.fan-card.is-right{transform:translateX(22%) translateY(26px) rotate(11deg) scale(.84);opacity:1;z-index:2;pointer-events:auto;filter:brightness(.8)}
 .fan-card.is-left:hover,.fan-card.is-right:hover{filter:brightness(1)}
 .showcase-info{text-align:center;line-height:1.3;min-height:48px}
 .showcase-info b{display:block;font-size:20px}
