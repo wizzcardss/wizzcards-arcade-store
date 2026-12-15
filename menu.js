@@ -49,6 +49,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(
 const closeDropdown = () => { $('dd').classList.remove('open'); $('dd-btn').setAttribute('aria-expanded', 'false'); };
 $('dd-btn').onclick = () => $('dd-btn').setAttribute('aria-expanded', $('dd').classList.toggle('open'));
 document.addEventListener('click', e => {
+  const toggle = e.target.closest('.dd-toggle');
+  if (toggle) {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', open);
+    toggle.nextElementSibling.hidden = !open;
+    return;
+  }
   const link = e.target.closest('[data-sport]');
   if (link) {
     clearFilters();
@@ -63,18 +70,21 @@ document.addEventListener('click', e => {
   } else if (!e.target.closest('#dd')) closeDropdown();
 });
 // Subcategorías: se arman solas con las marcas que hay cargadas en cada deporte.
+// Cada deporte es una solapa: al tocarlo se despliegan sus subcategorías (marcas que hay cargadas + estrellas).
 function fillSports() {
   const sportOf = p => p.sport ?? 'Fútbol';
-  const link = (s, sub, text, n, cls) => '<a href="#catalogo" class="' + cls + '" data-sport="' + esc(s) + '"' + (sub ? ' data-sub="' + esc(sub) + '"' : '') + '>' + esc(text) + ' <small>' + n + '</small></a>';
+  const link = (s, sub, text, n) => '<a href="#catalogo" class="dd-sub" data-sport="' + esc(s) + '"' + (sub ? ' data-sub="' + esc(sub) + '"' : '') + '>' + esc(text) + ' <small>' + n + '</small></a>';
   $('dd-menu').innerHTML = SPORTS.map(s => {
     const cards = data.filter(p => sportOf(p) === s && p.stock > 0 && !isPageLot(p));
     if (!cards.length) return '<a href="#catalogo" class="dd-sport" data-sport="' + esc(s) + '">' + esc(s) + ' <small>pronto</small></a>';
     const brands = {};
     cards.forEach(p => { brands[p.category] = (brands[p.category] || 0) + 1; });
     const stars = cards.filter(starScore).length;
-    return link(s, '', s, cards.length, 'dd-sport') +
-      (stars ? link(s, 'stars', '★ Estrellas y leyendas', stars, 'dd-sub') : '') +
-      Object.keys(brands).filter(b => b !== 'Otros').sort((a, b) => a.localeCompare(b)).map(b => link(s, b, b, brands[b], 'dd-sub')).join('');
+    return '<div class="dd-group"><button class="dd-sport dd-toggle" aria-expanded="false">' + esc(s) + ' <span class="dd-arrow">▸</span></button><div class="dd-subs" hidden>' +
+      link(s, '', 'Ver todo ' + s, cards.length) +
+      (stars ? link(s, 'stars', '★ Estrellas y leyendas', stars) : '') +
+      Object.keys(brands).filter(b => b !== 'Otros').sort((a, b) => a.localeCompare(b)).map(b => link(s, b, b, brands[b])).join('') +
+      '</div></div>';
   }).join('');
 }
 
@@ -161,9 +171,18 @@ function startShowcase() {
     setInterval(() => { if (!document.hidden && !box.matches(':hover, :focus-within')) move(1); }, 3500);
 }
 
-// ---- Fila de estrellas bajo la portada ----
+// ---- Fila de estrellas bajo la portada: de 4 en 4, con puntos para pasar ----
 function fillStars() {
-  const list = starCards().slice(0, 20);
+  const list = starCards().slice(0, 20), track = $('stars-row'), dots = $('stars-dots');
   $('estrellas').hidden = !list.length;
-  $('stars-row').innerHTML = list.map(p => '<a class="star-card" href="product.html?id=' + encodeURIComponent(p.id) + '"><img loading="lazy" decoding="async" src="' + p.imageFront + '" alt="Carta ' + esc(p.name) + '"><b>' + esc(p.name) + '</b><span>' + clp(p.price) + '</span></a>').join('');
+  const pages = [];
+  for (let i = 0; i < list.length; i += 4) pages.push(list.slice(i, i + 4));
+  track.innerHTML = pages.map(page => '<div class="stars-page">' + page.map(p => '<a class="star-card" href="product.html?id=' + encodeURIComponent(p.id) + '"><img loading="lazy" decoding="async" src="' + p.imageFront + '" alt="Carta ' + esc(p.name) + '"><b>' + esc(p.name) + '</b><span>' + clp(p.price) + '</span></a>').join('') + '</div>').join('');
+  dots.innerHTML = pages.length > 1 ? pages.map((_, i) => '<button aria-label="Ver grupo ' + (i + 1) + '"' + (i ? '' : ' class="on"') + '></button>').join('') : '';
+  const buttons = [...dots.children];
+  buttons.forEach((b, i) => b.onclick = () => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }));
+  track.onscroll = () => {
+    const at = Math.round(track.scrollLeft / track.clientWidth);
+    buttons.forEach((b, i) => b.classList.toggle('on', i === at));
+  };
 }
