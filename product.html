@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<script>if(location.hostname==="wizzcardss.github.io"){location.replace("https://wizzcards.cl"+location.pathname.replace(/^\/wizzcards-arcade-store/,"")+location.search+location.hash)}</script>
+<script>/* En github.io se redirige a wizzcards.cl, salvo la vista previa (?preview) para revisar cambios antes de publicarlos. */if(location.hostname==="wizzcardss.github.io"){let preview=false;try{if(/[?&]preview\b/.test(location.search))sessionStorage.setItem("wizzPreview","1");preview=sessionStorage.getItem("wizzPreview")==="1"}catch(e){}if(!preview)location.replace("https://wizzcards.cl"+location.pathname.replace(/^\/wizzcards-arcade-store/,"")+location.search+location.hash)}</script>
 <meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050914"><title>Detalle de carta | WizzCards</title>
 <meta name="description" content="Carta coleccionable en WizzCards. Fotos reales, envíos a todo Chile por Starken y Bluexpress.">
