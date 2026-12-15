@@ -4,7 +4,7 @@ Tienda estática de WizzCards (https://wizzcards.cl): pantalla de bienvenida, ca
 
 ## Archivos
 - `index.html`: tienda (bienvenida, catálogo, carrito y pedido).
-- `menu.js` / `menu.css`: menú, filtros, "ver más", carrusel de destacadas, botón de WhatsApp y estilos de videos.
+- `menu.js` / `menu.css`: menú (con "Categorías" por deporte y marca), fila y carrusel de estrellas y leyendas, filtros, "ver más", carrusel de destacadas, botón de WhatsApp y estilos de videos.
 - `videos.js`: carrusel de videos del canal de YouTube.
 - `product.html`: ficha de una carta (`product.html?id=...`).
 - `admin.html`: subida de fotos de cartas (requiere iniciar sesión).

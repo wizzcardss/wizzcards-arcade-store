@@ -5,6 +5,9 @@ const WIZZ_SUPABASE_URL = "https://vvrfjlsfhbivpbnweujk.supabase.co";
 const WIZZ_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yiZxbJsH2sOfctOYLlQo-w_C7JOAV_a";
 const WIZZ_HEADERS = { apikey: WIZZ_SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + WIZZ_SUPABASE_PUBLISHABLE_KEY };
 
+// Deporte de cada carta según su categoría en la base. Sin categoría se asume fútbol (todo el stock actual lo es).
+const WIZZ_SPORTS = { "Fútbol": "Fútbol", "Baseball": "Béisbol", "Béisbol": "Béisbol", "Básquetbol": "Básquetbol" };
+
 function wizzPublicCardImage(storagePath) {
   if (!storagePath) return null;
   if (/^https?:\/\//i.test(storagePath)) return storagePath;
@@ -46,6 +49,7 @@ async function loadWizzCatalog(onlyId) {
           team: card.team_name || "",
           collection: card.collections?.name || "",
           category: card.collections?.brand || card.categories?.name || "Otros",
+          sport: card.categories ? (WIZZ_SPORTS[card.categories.name] || "") : "Fútbol",
           variant: card.variant || "Base",
           number: card.card_number || card.serial_number || "—",
           price: Number(card.sale_price_clp || 0),
