@@ -3,7 +3,6 @@ html{scroll-padding-top:80px}
 .nav{gap:12px}
 .menu{display:flex;gap:6px;margin-left:auto}
 .menu a{color:#c6d7ef;text-decoration:none;font-weight:700;padding:8px 11px;border:1px solid transparent}
-.menu a:hover,.menu a:focus-visible{border-color:var(--cyan);background:#123e7d;color:#fff}
 .burger{display:none;background:var(--panel);color:#fff;border:1px solid var(--cyan);font-size:22px;line-height:1;padding:8px 12px}
 @media(max-width:900px){
   .burger{display:block;position:relative;z-index:8}
@@ -102,14 +101,12 @@ html{scroll-padding-top:80px}
 /* Menú desplegable de categorías por deporte */
 .dd{position:relative}
 .dd-btn{white-space:nowrap;background:none;border:1px solid transparent;color:#c6d7ef;font-weight:700;padding:8px 11px}
-.dd-btn:hover,.dd-btn:focus-visible,.dd.open .dd-btn{border-color:var(--cyan);background:#123e7d;color:#fff}
 .dd-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:240px;max-height:70vh;overflow:auto;background:#0d182b;border:1px solid var(--cyan);box-shadow:6px 6px #031b40;padding:6px;z-index:9}
 .dd.open .dd-menu{display:block}
 .dd-menu a{display:flex;justify-content:space-between;gap:12px}
 .dd-menu small{color:var(--muted);font-weight:600}
 .menu .dd-sport{color:#fff;font-size:17px}
 .dd-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:1px solid transparent;font-weight:700;padding:8px 11px;text-align:left}
-.dd-toggle:hover,.dd-toggle:focus-visible{border-color:var(--cyan);background:#123e7d}
 .dd-arrow{color:var(--cyan);transition:transform .15s}
 .dd-toggle[aria-expanded="true"] .dd-arrow{transform:rotate(90deg)}
 .dd-subs{padding-bottom:4px}
@@ -121,4 +118,26 @@ html{scroll-padding-top:80px}
   .dd-menu{position:static;min-width:0;max-height:none;box-shadow:none;border:0;border-bottom:1px solid var(--line);padding:0 0 6px}
   .menu .dd-menu a,.dd-toggle{font-size:18px;padding:11px 12px;border-bottom:0}
   .menu .dd-menu .dd-sub{padding-left:30px;font-size:17px}
+}
+
+/* Selector del menú estilo videojuego: flecha pixel amarilla que parpadea junto a la opción (al pasar el mouse y en la sección elegida) */
+.menu>a,.dd-btn,.dd-menu a,.dd-toggle{position:relative}
+.menu>a:hover,.menu>a:focus-visible,.menu>a.is-on,.dd-btn:hover,.dd-btn:focus-visible,.dd.open .dd-btn,.dd.is-on .dd-btn,
+.dd-menu a:hover,.dd-menu a:focus-visible,.dd-toggle:hover,.dd-toggle:focus-visible{color:var(--gold);text-shadow:2px 2px #0756b8;outline:none}
+.menu>a:hover::before,.menu>a:focus-visible::before,.menu>a.is-on::before,.dd-btn:hover::before,.dd-btn:focus-visible::before,.dd.open .dd-btn::before,.dd.is-on .dd-btn::before{content:'';position:absolute;left:-7px;top:50%;width:3px;height:3px;margin-top:-13px;box-shadow:0px 0px 0 #ffd21c,0px 3px 0 #ffd21c,0px 6px 0 #ffd21c,0px 9px 0 #ffd21c,0px 12px 0 #ffd21c,0px 15px 0 #ffd21c,0px 18px 0 #ffd21c,0px 21px 0 #ffd21c,0px 24px 0 #ffd21c,3px 3px 0 #ffd21c,3px 6px 0 #ffd21c,3px 9px 0 #ffd21c,3px 12px 0 #ffd21c,3px 15px 0 #ffd21c,3px 18px 0 #ffd21c,3px 21px 0 #ffd21c,6px 6px 0 #ffd21c,6px 9px 0 #ffd21c,6px 12px 0 #ffd21c,6px 15px 0 #ffd21c,6px 18px 0 #ffd21c,9px 9px 0 #ffd21c,9px 12px 0 #ffd21c,9px 15px 0 #ffd21c,12px 12px 0 #ffd21c;animation:pixel-blink 1s steps(1) infinite;pointer-events:none}
+.dd-menu a:hover::before,.dd-menu a:focus-visible::before,.dd-toggle:hover::before,.dd-toggle:focus-visible::before{content:'';position:absolute;left:4px;top:50%;width:2px;height:2px;margin-top:-9px;box-shadow:0px 0px 0 #ffd21c,0px 2px 0 #ffd21c,0px 4px 0 #ffd21c,0px 6px 0 #ffd21c,0px 8px 0 #ffd21c,0px 10px 0 #ffd21c,0px 12px 0 #ffd21c,0px 14px 0 #ffd21c,0px 16px 0 #ffd21c,2px 2px 0 #ffd21c,2px 4px 0 #ffd21c,2px 6px 0 #ffd21c,2px 8px 0 #ffd21c,2px 10px 0 #ffd21c,2px 12px 0 #ffd21c,2px 14px 0 #ffd21c,4px 4px 0 #ffd21c,4px 6px 0 #ffd21c,4px 8px 0 #ffd21c,4px 10px 0 #ffd21c,4px 12px 0 #ffd21c,6px 6px 0 #ffd21c,6px 8px 0 #ffd21c,6px 10px 0 #ffd21c,8px 8px 0 #ffd21c;animation:pixel-blink 1s steps(1) infinite;pointer-events:none}
+.menu .dd-menu a,.dd-toggle{padding-left:20px}
+.menu .dd-menu .dd-sub{padding-left:34px}
+.menu .dd-menu .dd-sub:hover::before,.menu .dd-menu .dd-sub:focus-visible::before{left:18px}
+@keyframes pixel-blink{50%{opacity:0}}
+.menu{align-items:center}
+/* Una sola flecha a la vez: la del mouse o la del menú abierto manda sobre la sección marcada */
+.menu:hover>a.is-on:not(:hover)::before,.menu:hover .dd.is-on:not(:hover):not(.open) .dd-btn::before,.menu:has(.dd.open)>a.is-on::before{display:none}
+@media(max-width:900px){
+  .menu>a,.dd-btn{padding-left:32px}
+  .menu>a:hover::before,.menu>a:focus-visible::before,.menu>a.is-on::before,.dd-btn:hover::before,.dd-btn:focus-visible::before,.dd.open .dd-btn::before,.dd.is-on .dd-btn::before{left:8px}
+  .menu .dd-menu a,.dd-toggle{padding-left:32px}
+  .menu .dd-menu .dd-sub{padding-left:48px}
+  .dd-menu a:hover::before,.dd-menu a:focus-visible::before,.dd-toggle:hover::before,.dd-toggle:focus-visible::before{left:14px}
+  .menu .dd-menu .dd-sub:hover::before,.menu .dd-menu .dd-sub:focus-visible::before{left:30px}
 }

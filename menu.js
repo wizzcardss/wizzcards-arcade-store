@@ -29,11 +29,18 @@ function starCards() {
 }
 
 // ---- Menú ----
+// La flecha pixel queda marcando la sección elegida (Inicio al entrar, o Cartas vendidas con #vendidas).
+function markMenu(el) {
+  document.querySelectorAll('.menu>a.is-on, .dd.is-on').forEach(x => x.classList.remove('is-on'));
+  if (el) el.classList.add('is-on');
+}
+markMenu(document.querySelector(view === 'vendidas' ? '#menu a[data-go="vendidas"]' : '#menu>a[href="#"]'));
 const closeMenu = () => { $('menu').classList.remove('open'); $('burger').setAttribute('aria-expanded', 'false'); };
 $('burger').onclick = () => $('burger').setAttribute('aria-expanded', $('menu').classList.toggle('open'));
 $('menu').addEventListener('click', e => {
   const link = e.target.closest('a');
   if (!link) return;
+  if (link.parentElement === $('menu') && link.target !== '_blank') markMenu(link);
   if (link.dataset.go) {
     clearFilters();
     view = link.dataset.go === 'vendidas' ? 'vendidas' : 'disponibles';
@@ -62,6 +69,7 @@ document.addEventListener('click', e => {
     view = 'disponibles';
     sport = link.dataset.sport;
     starsOnly = link.dataset.sub === 'stars';
+    markMenu($('dd'));
     category = link.dataset.sub && !starsOnly ? link.dataset.sub : 'Todas';
     $('f-cat').value = category;
     draw();
