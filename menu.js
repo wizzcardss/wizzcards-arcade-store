@@ -182,7 +182,8 @@ function fillStars() {
   const buttons = [...dots.children];
   buttons.forEach((b, i) => b.onclick = () => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }));
   const at = () => Math.round(track.scrollLeft / track.clientWidth);
-  const go = i => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // con "reducir movimiento" se cambia sin deslizar
+  const go = i => track.scrollTo({ left: i * track.clientWidth, behavior: calm ? 'auto' : 'smooth' });
   track.onscroll = () => buttons.forEach((b, i) => b.classList.toggle('on', i === at()));
   if (pages.length < 2) return;
   // Arrastrar con el mouse (en el celular el dedo ya desliza solo).
@@ -210,9 +211,8 @@ function fillStars() {
   track.addEventListener('dragstart', e => e.preventDefault());
   buttons.forEach(b => b.addEventListener('click', () => { touched = Date.now(); }));
   // Pasa solo cada 4 segundos; se detiene mientras el cliente lo mira con el mouse, lo arrastra o lo acaba de tocar.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setInterval(() => {
-      if (document.hidden || drag || track.matches(':hover') || Date.now() - touched < 6000) return;
-      go((at() + 1) % pages.length);
-    }, 4000);
+  setInterval(() => {
+    if (document.hidden || drag || track.matches(':hover') || Date.now() - touched < 6000) return;
+    go((at() + 1) % pages.length);
+  }, calm ? 6000 : 4000);
 }
