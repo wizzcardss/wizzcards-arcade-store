@@ -87,10 +87,5 @@ html{scroll-padding-top:80px}
 .vc-thumb.active{opacity:1;border-color:var(--gold)}
 @media(max-width:520px){.vc-btn{width:38px;height:38px;font-size:22px}.vc-title{font-size:17px}.vc-thumbs{grid-auto-columns:112px}.vid-actions a{padding:9px 12px;font-size:15px}}
 
-/* Pestañas Disponibles / Vendidas */
-.tabs{display:flex;gap:8px;margin-bottom:14px;border-bottom:2px solid var(--line)}
-.tabs button{background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:12px 16px;font:10px 'Press Start 2P';cursor:pointer}
-.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--gold)}
-.tabs button span{color:var(--gold)}
-.tabnote{margin:0 0 14px}
-@media(max-width:520px){.tabs button{flex:1;padding:12px 6px;font-size:9px}}
+/* Vista de cartas vendidas (menú "Cartas vendidas") */
+.soldnote{margin:0 0 14px}

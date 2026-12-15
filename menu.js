@@ -1,4 +1,4 @@
-// Menú, filtros, pestañas Disponibles/Vendidas, "ver más" y carrusel de destacadas. Usa $, data, category, clp y draw de index.html.
+// Menú (incluida la vista de cartas vendidas), filtros, "ver más" y carrusel de destacadas. Usa $, data, category, clp y draw de index.html.
 const PAGE = 12;
 let shown = PAGE, lastKey = '', filled = false;
 let view = location.hash === '#vendidas' ? 'vendidas' : 'disponibles';
@@ -45,27 +45,20 @@ function wizzFilter(list) {
   const active = [category !== 'Todas', team, price].filter(Boolean).length;
   $('filterbtn').textContent = 'FILTROS' + (active ? ' (' + active + ')' : '') + ($('filters').classList.contains('open') ? ' ▴' : ' ▾');
   list = list.filter(p => (!team || p.team === team) && p.price >= min && p.price <= (max || Infinity));
-  return wizzTabs(list);
+  return wizzView(list);
 }
 $('filterbtn').onclick = () => { $('filterbtn').setAttribute('aria-expanded', $('filters').classList.toggle('open')); draw(); };
 $('f-cat').onchange = () => { category = $('f-cat').value; draw(); };
 ['f-team', 'f-price'].forEach(id => $(id).onchange = draw);
 $('f-clear').onclick = () => { clearFilters(); category = 'Todas'; $('f-cat').value = category; draw(); };
 
-// ---- Pestañas: Disponibles / Vendidas ----
-function wizzTabs(list) {
-  const sold = list.filter(isSold).length;
-  document.querySelectorAll('.tabs button').forEach(b => {
-    b.setAttribute('aria-selected', b.dataset.view === view);
-    b.querySelector('span').textContent = '(' + (b.dataset.view === 'vendidas' ? sold : list.length - sold) + ')';
-  });
-  $('tabnote').hidden = view !== 'vendidas';
-  return list.filter(p => isSold(p) === (view === 'vendidas'));
+// ---- Disponibles / Vendidas (se cambia desde el menú) ----
+function wizzView(list) {
+  const sold = view === 'vendidas';
+  $('cat-title').textContent = sold ? 'CARTAS VENDIDAS' : 'CATÁLOGO DE COLECCIONABLES';
+  $('vendidas').hidden = !sold;
+  return list.filter(p => isSold(p) === sold);
 }
-document.querySelector('.tabs').onclick = e => {
-  const b = e.target.closest('[data-view]');
-  if (b && b.dataset.view !== view) { view = b.dataset.view; draw(); }
-};
 
 // ---- Ver más ----
 function wizzPage(list) {
