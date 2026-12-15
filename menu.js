@@ -1,6 +1,8 @@
-// Menú, filtros, "ver más" y carrusel de destacadas. Usa $, data, category, clp y draw de index.html.
+// Menú, filtros, pestañas Disponibles/Vendidas, "ver más" y carrusel de destacadas. Usa $, data, category, clp y draw de index.html.
 const PAGE = 12;
 let shown = PAGE, lastKey = '', filled = false;
+let view = location.hash === '#vendidas' ? 'vendidas' : 'disponibles';
+const isSold = p => !(p.stock > 0);
 const isPageLot = p => /\$1\.000/.test(p.category);
 
 // ---- Menú ----
@@ -11,6 +13,7 @@ $('menu').addEventListener('click', e => {
   if (!link) return;
   if (link.dataset.go) {
     clearFilters();
+    view = link.dataset.go === 'vendidas' ? 'vendidas' : 'disponibles';
     category = link.dataset.go === 'mil' ? ((data.find(isPageLot) || {}).category || 'Todas') : 'Todas';
     $('f-cat').value = category;
     draw();
@@ -33,24 +36,40 @@ function fillFilters() {
   fill($('f-team'), 'Todos', unique(data.filter(p => !isPageLot(p)).map(p => p.team)));
 }
 function clearFilters() {
-  $('f-team').value = $('f-price').value = $('f-stock').value = $('search').value = '';
+  $('f-team').value = $('f-price').value = $('search').value = '';
 }
 function wizzFilter(list) {
   fillFilters();
-  const team = $('f-team').value, price = $('f-price').value, stock = $('f-stock').value;
+  const team = $('f-team').value, price = $('f-price').value;
   const [min, max] = price ? price.split('-').map(Number) : [0, Infinity];
-  const active = [category !== 'Todas', team, price, stock].filter(Boolean).length;
+  const active = [category !== 'Todas', team, price].filter(Boolean).length;
   $('filterbtn').textContent = 'FILTROS' + (active ? ' (' + active + ')' : '') + ($('filters').classList.contains('open') ? ' ▴' : ' ▾');
-  return list.filter(p => (!team || p.team === team) && p.price >= min && p.price <= (max || Infinity) && (!stock || p.stock > 0));
+  list = list.filter(p => (!team || p.team === team) && p.price >= min && p.price <= (max || Infinity));
+  return wizzTabs(list);
 }
 $('filterbtn').onclick = () => { $('filterbtn').setAttribute('aria-expanded', $('filters').classList.toggle('open')); draw(); };
 $('f-cat').onchange = () => { category = $('f-cat').value; draw(); };
-['f-team', 'f-price', 'f-stock'].forEach(id => $(id).onchange = draw);
+['f-team', 'f-price'].forEach(id => $(id).onchange = draw);
 $('f-clear').onclick = () => { clearFilters(); category = 'Todas'; $('f-cat').value = category; draw(); };
+
+// ---- Pestañas: Disponibles / Vendidas ----
+function wizzTabs(list) {
+  const sold = list.filter(isSold).length;
+  document.querySelectorAll('.tabs button').forEach(b => {
+    b.setAttribute('aria-selected', b.dataset.view === view);
+    b.querySelector('span').textContent = '(' + (b.dataset.view === 'vendidas' ? sold : list.length - sold) + ')';
+  });
+  $('tabnote').hidden = view !== 'vendidas';
+  return list.filter(p => isSold(p) === (view === 'vendidas'));
+}
+document.querySelector('.tabs').onclick = e => {
+  const b = e.target.closest('[data-view]');
+  if (b && b.dataset.view !== view) { view = b.dataset.view; draw(); }
+};
 
 // ---- Ver más ----
 function wizzPage(list) {
-  const key = [category, $('search').value, $('sort').value, $('f-team').value, $('f-price').value, $('f-stock').value].join('|');
+  const key = [view, category, $('search').value, $('sort').value, $('f-team').value, $('f-price').value].join('|');
   if (key !== lastKey) { lastKey = key; shown = PAGE; }
   const left = list.length - shown;
   $('more').hidden = left <= 0;

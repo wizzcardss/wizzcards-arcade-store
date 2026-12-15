@@ -18,7 +18,7 @@ html{scroll-padding-top:80px}
 .tools select,.filters select{appearance:none;cursor:pointer;padding:12px 36px 12px 12px;color:#fff;border:1px solid var(--line);background:var(--panel) linear-gradient(45deg,transparent 50%,var(--cyan) 50%) calc(100% - 18px) 55%/6px 6px no-repeat;background-image:linear-gradient(45deg,transparent 50%,var(--cyan) 50%),linear-gradient(135deg,var(--cyan) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat}
 .tools select:hover,.filters select:hover{border-color:var(--cyan)}
 .filterbtn{background:var(--panel);color:#fff;border:1px solid var(--cyan);padding:12px 18px;font-weight:700;white-space:nowrap}
-.filters{display:none;grid-template-columns:repeat(4,1fr) auto;gap:10px;align-items:end;margin-bottom:18px;padding:14px;background:#0d182b;border:1px solid var(--line)}
+.filters{display:none;grid-template-columns:repeat(3,1fr) auto;gap:10px;align-items:end;margin-bottom:18px;padding:14px;background:#0d182b;border:1px solid var(--line)}
 .filters.open{display:grid}
 .filters label{font-size:14px;color:var(--muted);min-width:0}
 .filters select{display:block;width:100%;margin-top:5px}
@@ -86,3 +86,11 @@ html{scroll-padding-top:80px}
 .vc-thumb:hover,.vc-thumb:focus-visible{opacity:.9}
 .vc-thumb.active{opacity:1;border-color:var(--gold)}
 @media(max-width:520px){.vc-btn{width:38px;height:38px;font-size:22px}.vc-title{font-size:17px}.vc-thumbs{grid-auto-columns:112px}.vid-actions a{padding:9px 12px;font-size:15px}}
+
+/* Pestañas Disponibles / Vendidas */
+.tabs{display:flex;gap:8px;margin-bottom:14px;border-bottom:2px solid var(--line)}
+.tabs button{background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:12px 16px;font:10px 'Press Start 2P';cursor:pointer}
+.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--gold)}
+.tabs button span{color:var(--gold)}
+.tabnote{margin:0 0 14px}
+@media(max-width:520px){.tabs button{flex:1;padding:12px 6px;font-size:9px}}
