@@ -181,8 +181,38 @@ function fillStars() {
   dots.innerHTML = pages.length > 1 ? pages.map((_, i) => '<button aria-label="Ver grupo ' + (i + 1) + '"' + (i ? '' : ' class="on"') + '></button>').join('') : '';
   const buttons = [...dots.children];
   buttons.forEach((b, i) => b.onclick = () => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }));
-  track.onscroll = () => {
-    const at = Math.round(track.scrollLeft / track.clientWidth);
-    buttons.forEach((b, i) => b.classList.toggle('on', i === at));
-  };
+  const at = () => Math.round(track.scrollLeft / track.clientWidth);
+  const go = i => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+  track.onscroll = () => buttons.forEach((b, i) => b.classList.toggle('on', i === at()));
+  if (pages.length < 2) return;
+  // Arrastrar con el mouse (en el celular el dedo ya desliza solo).
+  let drag = null, moved = false, touched = 0;
+  track.addEventListener('pointerdown', e => {
+    touched = Date.now();
+    if (e.pointerType !== 'mouse' || e.button) return;
+    drag = { x: e.clientX, left: track.scrollLeft }; moved = false;
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!moved && Math.abs(dx) > 5) { moved = true; track.classList.add('dragging'); }
+    if (moved) track.scrollLeft = drag.left - dx;
+  });
+  addEventListener('pointerup', () => {
+    if (!drag) return;
+    if (!moved) { drag = null; return; }
+    const dx = track.scrollLeft - drag.left, page = Math.round(drag.left / track.clientWidth);
+    drag = null; touched = Date.now();
+    go(Math.max(0, Math.min(pages.length - 1, page + (dx > 60 ? 1 : dx < -60 ? -1 : 0))));
+    setTimeout(() => track.classList.remove('dragging'), 450); // tras el deslizamiento, vuelve el ajuste por página
+  });
+  track.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
+  track.addEventListener('dragstart', e => e.preventDefault());
+  buttons.forEach(b => b.addEventListener('click', () => { touched = Date.now(); }));
+  // Pasa solo cada 4 segundos; se detiene mientras el cliente lo mira con el mouse, lo arrastra o lo acaba de tocar.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    setInterval(() => {
+      if (document.hidden || drag || track.matches(':hover') || Date.now() - touched < 6000) return;
+      go((at() + 1) % pages.length);
+    }, 4000);
 }
