@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050914"><title>Vendedores | WizzCards</title>
+<link rel="icon" href="favicon.ico">
+<style>
+:root{--bg:#050914;--panel:#101c32;--blue:#075bff;--cyan:#25d9ff;--gold:#ffd21c;--white:#f4f7ff;--muted:#aab9d2;--line:#1e4b91;--red:#e02020;--green:#1fb866}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102d65,transparent 55%),var(--bg);color:var(--white);font:17px Arial,sans-serif}
+.wrap{max-width:980px;margin:30px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:3px}.brand small{display:block;color:var(--gold);font-size:11px;margin-top:6px}
+a{color:var(--cyan)}.panel{margin-top:22px;padding:22px;background:linear-gradient(155deg,#152847,#0d172a);border:1px solid var(--line);box-shadow:0 0 24px #075bff1a}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;color:var(--cyan);margin:0 0 12px}.muted{color:var(--muted);line-height:1.5}
+label{display:block;margin:12px 0;color:#dce8fa;font-size:15px}
+input,select,textarea{display:block;width:100%;margin-top:6px;padding:11px;background:#071225;color:#fff;border:1px solid var(--line);border-radius:5px;font:inherit}
+button{cursor:pointer;padding:11px 16px;background:var(--blue);color:#fff;border:1px solid var(--cyan);font-weight:bold;border-radius:4px;font:inherit;font-weight:bold}
+button.ghost{background:transparent}button.danger{background:#5a0d0d;border-color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.hidden{display:none!important}.status{margin-top:14px;padding:11px;background:#0b2342;border-left:3px solid var(--cyan);white-space:pre-wrap}
+.status.err{border-color:var(--red);background:#2a0d14}.status:empty{display:none}
+.linkbtn{background:none;border:0;color:var(--cyan);padding:0;text-decoration:underline;font-weight:normal}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}
+.mine{background:#0c1a30;border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px}
+.mine img,.mine .noimg{width:100%;aspect-ratio:5/7;object-fit:contain;background:#071225;border:1px solid #1e4b9166}
+.mine b{font-size:17px}.mine .price{color:var(--gold);font-weight:bold;font-size:19px}
+.badge{display:inline-block;font-size:12px;padding:3px 7px;border-radius:3px;font-weight:bold}.badge.on{background:#0f4d2c;color:#7dffb7}.badge.off{background:#4d3a0f;color:#ffd77d}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.actions button{padding:7px 10px;font-size:14px}
+.preview{width:100%;max-height:220px;object-fit:contain;background:#071225;border:1px solid var(--line);margin-top:8px}
+.check{display:flex;gap:10px;align-items:center}.check input{width:auto;margin:0}
+@media(max-width:640px){.row,.row3{grid-template-columns:1fr}.panel{padding:16px}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><div class="brand">WIZZCARDS<small>PANEL DE VENDEDORES · HUNT THE RARE</small></div><a href="index.html">Ir a la tienda ↗</a></div>
+
+<!-- Ingreso -->
+<section class="panel" id="login-panel">
+  <h1>Ingreso de vendedores</h1>
+  <p class="muted">Entra con tu correo y contraseña de WizzCards.</p>
+  <form id="login-form">
+    <label>Correo<input id="login-email" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="login-password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">ENTRAR</button>
+  </form>
+  <p><button class="linkbtn" id="go-activate" type="button">Activar cuenta / Olvidé mi contraseña</button></p>
+  <div class="status" id="login-status"></div>
+</section>
+
+<!-- Activar cuenta o recuperar contraseña con código -->
+<section class="panel hidden" id="activate-panel">
+  <h1>Activar cuenta / Olvidé mi contraseña</h1>
+  <div id="step-email">
+    <p class="muted">Escribe tu correo de vendedor y te enviaremos un código de 6 dígitos.</p>
+    <label>Correo<input id="act-email" type="email" autocomplete="email"></label>
+    <button id="send-code" type="button">ENVIAR CÓDIGO</button>
+  </div>
+  <div id="step-code" class="hidden">
+    <p class="muted">Revisa tu correo (y la carpeta de spam). El código vence en 1 hora.</p>
+    <label>Código<input id="act-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
+    <div class="row">
+      <label>Nueva contraseña<input id="act-pass" type="password" autocomplete="new-password" minlength="8"></label>
+      <label>Repite la contraseña<input id="act-pass2" type="password" autocomplete="new-password" minlength="8"></label>
+    </div>
+    <button id="verify-code" type="button">GUARDAR CONTRASEÑA Y ENTRAR</button>
+    <button class="ghost" id="resend" type="button">Enviar otro código</button>
+  </div>
+  <p><button class="linkbtn" id="back-login" type="button">← Volver al ingreso</button></p>
+  <div class="status" id="act-status"></div>
+</section>
+
+<!-- Panel del vendedor -->
+<section class="hidden" id="seller-panel">
+  <div class="panel">
+    <div class="top"><div><h1 id="hello">Hola</h1><p class="muted">Aquí subes y administras tus cartas. Lo que marques como publicado aparece en la tienda al instante.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="new-card" type="button">+ NUEVA CARTA</button><button class="ghost" id="logout" type="button">Cerrar sesión</button></div></div>
+  </div>
+
+  <div class="panel" id="profile-panel">
+    <h2>Mi contacto</h2>
+    <p class="muted">Obligatorio para publicar. Tu WhatsApp se usa en los botones "Consultar por WhatsApp" de tus cartas (no se muestra escrito en la tienda). Tu correo es privado: ahí te llegan los pedidos de tus cartas.</p>
+    <div class="row">
+      <label>WhatsApp *<input id="p-whatsapp" type="tel" autocomplete="tel" placeholder="+56 9 1234 5678" maxlength="25"></label>
+      <label>Correo para pedidos *<input id="p-email" type="email" autocomplete="email" maxlength="254"></label>
+    </div>
+    <button id="save-profile" type="button">GUARDAR CONTACTO</button>
+    <div class="status" id="profile-status"></div>
+  </div>
+
+  <div class="panel hidden" id="form-panel">
+    <h2 id="form-title">Nueva carta</h2>
+    <form id="card-form">
+      <div class="row">
+        <label>Jugador / personaje *<input id="f-player" required maxlength="120" placeholder="Ej. Lionel Messi"></label>
+        <label>Equipo<input id="f-team" maxlength="120" placeholder="Ej. Inter Miami"></label>
+      </div>
+      <div class="row">
+        <label>Colección<input id="f-collection" list="collections" maxlength="160" placeholder="Elige o escribe una nueva"><datalist id="collections"></datalist></label>
+        <label>Marca (si la colección es nueva)<select id="f-brand"><option>Panini</option><option>Topps</option><option>Leaf</option><option>DAKA</option><option>Upper Deck</option><option>Otra</option></select></label>
+      </div>
+      <div class="row3">
+        <label>Categoría<select id="f-category"></select></label>
+        <label>Variante<input id="f-variant" maxlength="80" placeholder="Base, Prizm, Auto…"></label>
+        <label>Número<input id="f-number" maxlength="40" placeholder="Ej. 185"></label>
+      </div>
+      <div class="row3">
+        <label>Numerada (serie)<input id="f-serial" maxlength="40" placeholder="Ej. 12/99"></label>
+        <label>Precio (CLP) *<input id="f-price" type="number" min="0" step="100" required></label>
+        <label>Stock *<input id="f-stock" type="number" min="0" step="1" value="1" required></label>
+      </div>
+      <label>Descripción<textarea id="f-desc" rows="3" maxlength="1500" placeholder="Estado, detalles, condición de envío…"></textarea></label>
+      <div class="row">
+        <label>Foto frente <span id="front-req">*</span> (JPG, PNG o WEBP)<input id="f-front" type="file" accept="image/jpeg,image/png,image/webp"><img id="front-preview" class="preview hidden" alt="Vista previa del frente"></label>
+        <label>Foto reverso (opcional)<input id="f-back" type="file" accept="image/jpeg,image/png,image/webp"><img id="back-preview" class="preview hidden" alt="Vista previa del reverso"></label>
+      </div>
+      <label class="check"><input id="f-published" type="checkbox" checked> Publicar en la tienda</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="save" type="submit">GUARDAR CARTA</button><button class="ghost" id="cancel" type="button">Cancelar</button></div>
+      <div class="status" id="form-status"></div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Mis cartas <span class="muted" id="count"></span></h2>
+    <div class="status" id="list-status"></div>
+    <div class="cards" id="my-cards"></div>
+  </div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+const client = window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clp = n => new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n || 0);
+const say = (id, msg, err) => { $(id).textContent = msg || ''; $(id).classList.toggle('err', !!err); };
+let me = null, seller = null, cards = [], collections = [], categories = [], editing = null;
+
+function show(panel) {
+  ['login-panel', 'activate-panel', 'seller-panel'].forEach(p => $(p).classList.toggle('hidden', p !== panel));
+}
+
+// ---------- Ingreso ----------
+$('login-form').addEventListener('submit', async e => {
+  e.preventDefault(); say('login-status', 'Entrando…');
+  const { error } = await client.auth.signInWithPassword({ email: $('login-email').value.trim(), password: $('login-password').value });
+  if (error) return say('login-status', 'No pudimos entrar: revisa tu correo y contraseña. Si es tu primera vez, usa "Activar cuenta".', true);
+  say('login-status', ''); await refresh();
+});
+$('go-activate').onclick = () => { $('act-email').value = $('login-email').value; show('activate-panel'); };
+$('back-login').onclick = () => { show('login-panel'); say('act-status', ''); };
+
+async function sendCode() {
+  const email = $('act-email').value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('act-status', 'Escribe un correo válido.', true);
+  $('send-code').disabled = $('resend').disabled = true; say('act-status', 'Enviando código…');
+  try {
+    const r = await fetch(WIZZ_SUPABASE_URL + '/functions/v1/wizzcards-seller-code', { method: 'POST', headers: { 'Content-Type': 'application/json', ...WIZZ_HEADERS }, body: JSON.stringify({ email }) });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body.error || 'No pudimos enviar el código.');
+    say('act-status', body.message);
+    $('step-email').classList.add('hidden'); $('step-code').classList.remove('hidden'); $('act-code').focus();
+  } catch (err) { say('act-status', err.message, true); }
+  finally { $('send-code').disabled = $('resend').disabled = false; }
+}
+$('send-code').onclick = sendCode;
+$('resend').onclick = sendCode;
+$('verify-code').onclick = async () => {
+  const email = $('act-email').value.trim().toLowerCase(), token = $('act-code').value.trim(), p1 = $('act-pass').value, p2 = $('act-pass2').value;
+  if (!/^\d{6,10}$/.test(token)) return say('act-status', 'Escribe el código que te llegó por correo.', true);
+  if (p1.length < 8) return say('act-status', 'La contraseña debe tener al menos 8 caracteres.', true);
+  if (p1 !== p2) return say('act-status', 'Las contraseñas no coinciden.', true);
+  $('verify-code').disabled = true; say('act-status', 'Verificando…');
+  try {
+    const { error } = await client.auth.verifyOtp({ email, token, type: 'email' });
+    if (error) throw new Error('El código no es válido o ya venció. Pide uno nuevo.');
+    const { error: passError } = await client.auth.updateUser({ password: p1 });
+    if (passError) throw new Error('No pudimos guardar la contraseña: ' + passError.message);
+    say('act-status', ''); $('act-code').value = $('act-pass').value = $('act-pass2').value = '';
+    $('step-email').classList.remove('hidden'); $('step-code').classList.add('hidden');
+    await refresh();
+  } catch (err) { say('act-status', err.message, true); }
+  finally { $('verify-code').disabled = false; }
+};
+$('logout').onclick = async () => { await client.auth.signOut(); me = seller = null; show('login-panel'); };
+
+// ---------- Sesión ----------
+async function refresh() {
+  const { data } = await client.auth.getSession();
+  me = data.session?.user || null;
+  if (!me) return show('login-panel');
+  const { data: row } = await client.from('wizz_sellers').select('display_name,is_active,whatsapp,contact_email').maybeSingle();
+  if (!row || !row.is_active) {
+    await client.auth.signOut();
+    show('login-panel');
+    return say('login-status', 'Esta cuenta no está habilitada como vendedor de WizzCards.', true);
+  }
+  seller = row; $('hello').textContent = 'Hola, ' + row.display_name;
+  $('p-whatsapp').value = row.whatsapp ? '+' + row.whatsapp : '';
+  $('p-email').value = row.contact_email || me.email || '';
+  if (!row.whatsapp || !row.contact_email) say('profile-status', 'Antes de publicar, guarda tu WhatsApp y tu correo para pedidos.', true);
+  show('seller-panel');
+  await Promise.all([loadLists(), loadCards()]);
+}
+
+async function loadLists() {
+  const [col, cat] = await Promise.all([
+    client.from('collections').select('id,name,brand').order('name'),
+    client.from('categories').select('id,name').eq('is_active', true).order('sort_order')
+  ]);
+  collections = col.data || []; categories = (cat.data || []).filter(c => !/\$1\.000/.test(c.name));
+  $('collections').replaceChildren(...collections.map(c => new Option(c.name)));
+  $('f-category').replaceChildren(...categories.map(c => new Option(c.name, c.id)));
+}
+
+async function loadCards() {
+  say('list-status', 'Cargando tus cartas…');
+  const { data, error } = await client.from('cards')
+    .select('id,title,player_name,team_name,card_number,serial_number,variant,description,sale_price_clp,is_published,category_id,collection_id,collections(name,brand),card_images(storage_path,display_order),inventory(quantity_available)')
+    .eq('seller_id', me.id).order('created_at', { ascending: false });
+  if (error) return say('list-status', 'No pudimos cargar tus cartas: ' + error.message, true);
+  cards = data || []; say('list-status', '');
+  $('count').textContent = '(' + cards.length + ')';
+  $('my-cards').innerHTML = cards.length ? cards.map(c => {
+    const front = (c.card_images || []).find(i => i.display_order === 0);
+    const inv = Array.isArray(c.inventory) ? c.inventory[0] : c.inventory;
+    const stock = inv ? inv.quantity_available : 0;
+    return '<div class="mine">' + (front ? '<img loading="lazy" alt="" src="' + esc(wizzPublicCardImage(front.storage_path)) + '?v=' + Date.now() + '">' : '<div class="noimg"></div>') +
+      '<span class="badge ' + (c.is_published ? 'on">PUBLICADA' : 'off">OCULTA') + '</span>' +
+      '<b>' + esc(c.player_name || c.title) + '</b><span class="muted">' + esc([c.team_name, c.collections?.name].filter(Boolean).join(' · ')) + '</span>' +
+      '<span class="price">' + clp(c.sale_price_clp) + '</span><span class="muted">Stock: ' + stock + '</span>' +
+      '<div class="actions"><button data-edit="' + c.id + '">Editar</button>' +
+      '<button class="ghost" data-toggle="' + c.id + '">' + (c.is_published ? 'Ocultar' : 'Publicar') + '</button>' +
+      (c.is_published ? '' : '<button class="danger" data-del="' + c.id + '">Eliminar</button>') + '</div></div>';
+  }).join('') : '<p class="muted">Todavía no tienes cartas. Aprieta "+ NUEVA CARTA" para subir la primera.</p>';
+  $('my-cards').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openForm(cards.find(c => c.id === b.dataset.edit)));
+  $('my-cards').querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => togglePublished(cards.find(c => c.id === b.dataset.toggle)));
+  $('my-cards').querySelectorAll('[data-del]').forEach(b => b.onclick = () => removeCard(cards.find(c => c.id === b.dataset.del)));
+}
+
+// ---------- Formulario ----------
+function openForm(card) {
+  editing = card || null;
+  $('form-title').textContent = card ? 'Editar carta' : 'Nueva carta';
+  $('f-player').value = card?.player_name || '';
+  $('f-team').value = card?.team_name || '';
+  $('f-collection').value = card?.collections?.name || '';
+  $('f-brand').value = card?.collections?.brand || 'Panini';
+  $('f-category').value = card?.category_id || (categories.find(c => c.name === 'Fútbol') || categories[0] || {}).id || '';
+  $('f-variant').value = card?.variant || '';
+  $('f-number').value = card?.card_number || '';
+  $('f-serial').value = card?.serial_number || '';
+  $('f-price').value = card?.sale_price_clp ?? '';
+  const inv = card ? (Array.isArray(card.inventory) ? card.inventory[0] : card.inventory) : null;
+  $('f-stock').value = inv ? inv.quantity_available : 1;
+  $('f-desc').value = card?.description || '';
+  $('f-published').checked = card ? card.is_published : true;
+  $('f-front').value = $('f-back').value = '';
+  ['front', 'back'].forEach(s => $(s + '-preview').classList.add('hidden'));
+  $('front-req').textContent = card ? '(déjala vacía para mantener la actual)' : '*';
+  say('form-status', '');
+  $('form-panel').classList.remove('hidden');
+  $('form-panel').scrollIntoView({ behavior: 'smooth' });
+}
+$('new-card').onclick = () => openForm(null);
+const hasContact = () => !!(seller && seller.whatsapp && seller.contact_email);
+$('save-profile').onclick = async () => {
+  $('save-profile').disabled = true; say('profile-status', 'Guardando…');
+  const { error } = await client.rpc('update_my_seller_contact', { p_whatsapp: $('p-whatsapp').value, p_contact_email: $('p-email').value.trim() });
+  $('save-profile').disabled = false;
+  if (error) return say('profile-status', /WhatsApp/.test(error.message) ? 'Revisa el número de WhatsApp (con código de país, ej. +56 9 1234 5678).' : /Correo/.test(error.message) ? 'Revisa el correo.' : 'No pudimos guardar: ' + error.message, true);
+  const { data } = await client.from('wizz_sellers').select('display_name,is_active,whatsapp,contact_email').maybeSingle();
+  seller = data; $('p-whatsapp').value = '+' + data.whatsapp;
+  say('profile-status', '✓ Contacto guardado.');
+};
+$('cancel').onclick = () => { $('form-panel').classList.add('hidden'); editing = null; };
+for (const side of ['front', 'back']) {
+  $('f-' + side).addEventListener('change', () => {
+    const file = $('f-' + side).files[0], img = $(side + '-preview');
+    if (!file) return img.classList.add('hidden');
+    img.src = URL.createObjectURL(file); img.classList.remove('hidden');
+  });
+}
+
+// Reduce la foto a máx. 1200 px en WEBP antes de subirla (más rápida para los compradores).
+async function compress(file) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/webp', .82));
+  if (!blob || blob.type !== 'image/webp') throw new Error('Tu navegador no pudo preparar la foto. Prueba con Chrome.');
+  return blob;
+}
+
+async function collectionId() {
+  const name = $('f-collection').value.trim();
+  if (!name) return null;
+  const found = collections.find(c => c.name.toLowerCase() === name.toLowerCase());
+  if (found) return found.id;
+  const { data, error } = await client.from('collections').insert({ name, brand: $('f-brand').value }).select('id,name,brand').single();
+  if (error) throw new Error('No pudimos crear la colección: ' + error.message);
+  collections.push(data); $('collections').append(new Option(data.name));
+  return data.id;
+}
+
+async function uploadPhoto(cardId, side, file) {
+  if (file.size > 15 * 1024 * 1024) throw new Error('La foto ' + (side === 'front' ? 'del frente' : 'del reverso') + ' es demasiado grande (máx. 15 MB).');
+  const blob = await compress(file), path = cardId + '/' + side + '.webp', order = side === 'front' ? 0 : 1;
+  const { error } = await client.storage.from('Card-photos').upload(path, blob, { upsert: true, contentType: 'image/webp', cacheControl: '3600' });
+  if (error) throw new Error('No pudimos subir la foto: ' + error.message);
+  await client.from('card_images').delete().eq('card_id', cardId).eq('display_order', order);
+  const { error: rowError } = await client.from('card_images').insert({ card_id: cardId, storage_path: path, display_order: order, alt_text: (side === 'front' ? 'Frente de ' : 'Reverso de ') + $('f-player').value.trim() });
+  if (rowError) throw new Error('No pudimos guardar la foto: ' + rowError.message);
+}
+
+$('card-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const front = $('f-front').files[0], back = $('f-back').files[0];
+  const price = Math.round(Number($('f-price').value)), stock = Math.round(Number($('f-stock').value));
+  if (!$('f-player').value.trim()) return say('form-status', 'Escribe el nombre del jugador.', true);
+  if (!(price >= 0)) return say('form-status', 'Escribe un precio válido.', true);
+  if (!(stock >= 0)) return say('form-status', 'Escribe un stock válido.', true);
+  if (!editing && !front) return say('form-status', 'Sube al menos la foto del frente.', true);
+  $('save').disabled = true; say('form-status', 'Guardando…');
+  try {
+    const collection_id = await collectionId();
+    const fields = {
+      title: [$('f-player').value.trim(), $('f-collection').value.trim()].filter(Boolean).join(' · '),
+      player_name: $('f-player').value.trim(), team_name: $('f-team').value.trim() || null,
+      collection_id, category_id: $('f-category').value || null,
+      variant: $('f-variant').value.trim() || null, card_number: $('f-number').value.trim() || null,
+      serial_number: $('f-serial').value.trim() || null, sale_price_clp: price,
+      description: $('f-desc').value.trim() || null, is_featured: false
+    };
+    let id = editing?.id;
+    if (id) {
+      const { error } = await client.from('cards').update({ ...fields, is_published: false }).eq('id', id);
+      if (error) throw new Error('No pudimos guardar la carta: ' + error.message);
+    } else {
+      // Se crea oculta y se publica al final, cuando ya tiene foto y stock.
+      const { data, error } = await client.from('cards').insert({ ...fields, seller_id: me.id, is_published: false }).select('id').single();
+      if (error) throw new Error('No pudimos crear la carta: ' + error.message);
+      id = data.id;
+    }
+    if (front) { say('form-status', 'Subiendo foto del frente…'); await uploadPhoto(id, 'front', front); }
+    if (back) { say('form-status', 'Subiendo foto del reverso…'); await uploadPhoto(id, 'back', back); }
+    const { error: invError } = await client.from('inventory').upsert({ card_id: id, quantity_available: stock }, { onConflict: 'card_id' });
+    if (invError) throw new Error('No pudimos guardar el stock: ' + invError.message);
+    if ($('f-published').checked && !hasContact()) throw new Error('La carta quedó guardada como oculta. Guarda tu WhatsApp y correo en "Mi contacto" y luego publícala.');
+    if ($('f-published').checked) {
+      const { error } = await client.from('cards').update({ is_published: true }).eq('id', id);
+      if (error) throw new Error('La carta quedó guardada pero no se pudo publicar: ' + error.message);
+    }
+    say('form-status', '');
+    $('form-panel').classList.add('hidden'); editing = null;
+    await loadCards();
+    say('list-status', $('f-published').checked ? '✓ Carta guardada y publicada en la tienda.' : '✓ Carta guardada (oculta).');
+  } catch (err) { say('form-status', err.message, true); await loadCards(); }
+  finally { $('save').disabled = false; }
+});
+
+async function togglePublished(card) {
+  if (!card.is_published && !hasContact()) { $('profile-panel').scrollIntoView({ behavior: 'smooth' }); return say('profile-status', 'Guarda tu WhatsApp y correo para pedidos antes de publicar.', true); }
+  const { error } = await client.from('cards').update({ is_published: !card.is_published }).eq('id', card.id);
+  if (error) return say('list-status', 'No pudimos cambiar la carta: ' + error.message, true);
+  await loadCards();
+  say('list-status', card.is_published ? 'La carta quedó oculta.' : '✓ La carta está publicada en la tienda.');
+}
+
+async function removeCard(card) {
+  if (!confirm('¿Eliminar "' + (card.player_name || card.title) + '"? No se puede deshacer.')) return;
+  const paths = (card.card_images || []).map(i => i.storage_path).filter(p => !/^https?:/i.test(p));
+  if (paths.length) await client.storage.from('Card-photos').remove(paths);
+  await client.from('card_images').delete().eq('card_id', card.id);
+  const { error } = await client.from('cards').delete().eq('id', card.id);
+  if (error) return say('list-status', 'No pudimos eliminar la carta: ' + error.message, true);
+  await loadCards(); say('list-status', 'Carta eliminada.');
+}
+
+client.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') show('login-panel'); });
+refresh();
+</script></body></html>

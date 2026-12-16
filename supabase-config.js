@@ -19,7 +19,7 @@ function wizzPublicCardImage(storagePath) {
 async function loadWizzCatalog(onlyId) {
   try {
     const params = new URLSearchParams({
-      select: "id,title,player_name,team_name,card_number,variant,serial_number,sale_price_clp,is_featured,description,categories(name),collections(name,brand),card_images(storage_path,alt_text,display_order),inventory(quantity_available)",
+      select: "id,title,seller_name,seller_whatsapp,player_name,team_name,card_number,variant,serial_number,sale_price_clp,is_featured,description,categories(name),collections(name,brand),card_images(storage_path,alt_text,display_order),inventory(quantity_available)",
       is_published: "eq.true",
       order: "created_at.desc"
     });
@@ -57,7 +57,9 @@ async function loadWizzCatalog(onlyId) {
           featured: Boolean(card.is_featured),
           description: card.description || "",
           imageFront: photos[0] || null,
-          imageBack: photos[1] || null
+          imageBack: photos[1] || null,
+          seller: card.seller_name || "",
+          sellerWhatsapp: card.seller_whatsapp || ""
         };
       });
     }

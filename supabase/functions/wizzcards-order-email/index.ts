@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
 
-const allowedOrigins = new Set(["https://wizzcardss.github.io"]);
+const allowedOrigins = new Set(["https://wizzcardss.github.io", "https://wizzcards.cl", "https://www.wizzcards.cl"]);
 const corsHeaders = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://wizzcardss.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
     const ids = [...normalized.keys()];
     const { data: cards, error: cardsError } = await admin
       .from("cards")
-      .select("id,title,player_name,team_name,card_number,variant,sale_price_clp,inventory(quantity_available)")
+      .select("id,title,player_name,team_name,card_number,variant,sale_price_clp,seller_id,seller_name,inventory(quantity_available)")
       .eq("is_published", true)
       .in("id", ids);
     if (cardsError) {
@@ -89,7 +89,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const cardMap = new Map((cards || []).map((card: any) => [card.id, card]));
-    const orderLines: Array<{ name: string; id: string; quantity: number; unitPrice: number; lineTotal: number }> = [];
+    const orderLines: Array<{ name: string; id: string; quantity: number; unitPrice: number; lineTotal: number; sellerId: string | null; seller: string }> = [];
     for (const [id, quantity] of normalized.entries()) {
       const card: any = cardMap.get(id);
       if (!card) return json({ error: "Una de las cartas ya no está publicada o no existe. Actualiza el catálogo." }, 409, origin);
@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
       }
       const unitPrice = Math.max(0, Number(card.sale_price_clp || 0));
       const name = [card.player_name || card.title || "Carta", card.team_name, card.variant, card.card_number ? "#" + card.card_number : ""].filter(Boolean).join(" · ");
-      orderLines.push({ name, id, quantity, unitPrice, lineTotal: unitPrice * quantity });
+      orderLines.push({ name, id, quantity, unitPrice, lineTotal: unitPrice * quantity, sellerId: card.seller_id || null, seller: card.seller_name || "" });
     }
 
     const total = orderLines.reduce((sum, line) => sum + line.lineTotal, 0);
@@ -129,7 +129,7 @@ Deno.serve(async (req: Request) => {
       <p><b>Correo:</b> ${escapeHtml(email)}</p>
       <p><b>Comuna / ciudad:</b> ${escapeHtml(city || "No indicada")}</p>
       <h3>Cartas solicitadas</h3>
-      <ul>${orderLines.map((line) => `<li>${line.quantity} × ${escapeHtml(line.name)} — ${money.format(line.unitPrice)} c/u — Subtotal: ${money.format(line.lineTotal)} <small>(${escapeHtml(line.id)})</small></li>`).join("")}</ul>
+      <ul>${orderLines.map((line) => `<li>${line.quantity} × ${escapeHtml(line.name)}${line.seller ? " <b>[vende " + escapeHtml(line.seller) + "]</b>" : ""} — ${money.format(line.unitPrice)} c/u — Subtotal: ${money.format(line.lineTotal)} <small>(${escapeHtml(line.id)})</small></li>`).join("")}</ul>
       <h3>Total solicitado: ${money.format(total)}</h3>
       <p><b>Comentarios:</b><br>${escapeHtml(notes || "Sin comentarios").replace(/\n/g, "<br>")}</p>
       <hr><p>Solicitud recibida. No implica pago, reserva ni aprobación de la compra. Confirmar disponibilidad, entrega y pago manualmente.</p>`;
@@ -158,6 +158,38 @@ Deno.serve(async (req: Request) => {
       text: "Hola " + firstName + ", recibimos tu solicitud.\n\n" + lineText + "\n\nTotal solicitado: " + money.format(total) + "\n\nEste correo confirma solo la recepción. No significa que la compra esté aprobada, que el stock esté reservado ni que se haya realizado un pago. Te contactaremos para confirmar disponibilidad, entrega y forma de pago.\n\nWizzCards — Hunt The Rare.",
       html: customerHtml,
     });
+
+    // Aviso a cada vendedor asociado con las cartas de su pedido. Su correo solo se lee aquí, en el servidor.
+    const bySeller = new Map<string, typeof orderLines>();
+    for (const line of orderLines) if (line.sellerId) bySeller.set(line.sellerId, [...(bySeller.get(line.sellerId) || []), line]);
+    for (const [sellerId, lines] of bySeller) {
+      try {
+        const { data: userData } = await admin.auth.admin.getUserById(sellerId);
+        const loginEmail = userData?.user?.email?.toLowerCase();
+        if (!loginEmail) continue;
+        const { data: sellerRow } = await admin.from("wizz_sellers").select("display_name,contact_email,is_active").eq("email", loginEmail).maybeSingle();
+        const to = sellerRow?.is_active ? (sellerRow.contact_email || loginEmail) : null;
+        if (!to || !validEmail(to)) continue;
+        const sellerTotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
+        const sellerText = lines.map((line) => line.quantity + " x " + line.name + " — " + money.format(line.lineTotal)).join("\n");
+        await transporter.sendMail({
+          from: { name: "WizzCards", address: gmailUser },
+          to,
+          replyTo: { name: fullName, address: email },
+          subject: "Te pidieron cartas en WizzCards — " + fullName,
+          text: "Hola " + (sellerRow?.display_name || "") + ", un cliente pidió tus cartas en WizzCards.\n\nCliente: " + fullName + "\nTeléfono: " + phone + "\nCorreo: " + email + "\nComuna: " + city + "\n\n" + sellerText + "\n\nTotal de tus cartas: " + money.format(sellerTotal) + "\nComentarios: " + notes + "\n\nContacta al cliente para confirmar disponibilidad, entrega y pago. Si respondes a este correo le escribes al cliente.",
+          html: `<h2>Te pidieron cartas en WizzCards</h2>
+            <p>Hola ${escapeHtml(sellerRow?.display_name || "")}, un cliente pidió cartas tuyas.</p>
+            <p><b>Cliente:</b> ${escapeHtml(fullName)}<br><b>Teléfono:</b> ${escapeHtml(phone)}<br><b>Correo:</b> ${escapeHtml(email)}<br><b>Comuna / ciudad:</b> ${escapeHtml(city || "No indicada")}</p>
+            <ul>${lines.map((line) => `<li>${line.quantity} × ${escapeHtml(line.name)} — ${money.format(line.lineTotal)}</li>`).join("")}</ul>
+            <p><b>Total de tus cartas: ${money.format(sellerTotal)}</b></p>
+            <p><b>Comentarios:</b><br>${escapeHtml(notes || "Sin comentarios").replace(/\n/g, "<br>")}</p>
+            <hr><p>Contacta al cliente para confirmar disponibilidad, entrega y pago. Si respondes a este correo le escribes directamente al cliente.</p>`,
+        });
+      } catch (sellerError) {
+        console.error("Seller notification failed", sellerId, sellerError);
+      }
+    }
 
     return json({ success: true, message: "Solicitud enviada. Revisa tu correo para ver la confirmación." }, 200, origin);
   } catch (error) {
