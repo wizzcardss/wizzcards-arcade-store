@@ -52,6 +52,37 @@ $('menu').addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); closeDropdown(); } });
 
+// Inicio (menú o logo): marca Inicio y deja el catálogo completo, sin el filtro que se haya elegido antes.
+const homeLink = document.querySelector('#menu>a[href="#"]');
+let catalogMark = null; // lo último elegido para el catálogo (Catálogo, $1.000, vendidas o una categoría)
+document.querySelector('.brand').addEventListener('click', () => markMenu(homeLink));
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href="#"]');
+  if (!a || !(a === homeLink || a.classList.contains('brand'))) return;
+  clearFilters(); view = 'disponibles'; category = 'Todas'; catalogMark = null;
+  $('f-cat').value = category; draw();
+});
+// Al bajar o subir con el dedo/rueda, la flecha sigue a la sección que se está viendo.
+document.addEventListener('click', e => {
+  const a = e.target.closest('#menu>a[href="#catalogo"], #dd [data-sport]');
+  if (a) catalogMark = a.closest('#dd') ? $('dd') : a;
+});
+const spy = [['.hero', () => homeLink], ['#catalogo', () => catalogMark || document.querySelector('#menu a[data-go="todo"]')],
+  ['#videos', () => document.querySelector('#menu>a[href="#videos"]')], ['#como-comprar', () => document.querySelector('#menu>a[href="#como-comprar"]')]];
+const spyEls = spy.map(([sel, mark]) => [document.querySelector(sel), mark]).filter(([el]) => el);
+let spyTick = 0;
+addEventListener('scroll', () => {
+  if (spyTick) return;
+  spyTick = requestAnimationFrame(() => {
+    spyTick = 0;
+    const line = innerHeight * 0.35;
+    let current = null;
+    for (const [el, mark] of spyEls) if (el.getBoundingClientRect().top <= line) current = mark;
+    if (scrollY < 40) current = () => homeLink;
+    if (current) { const el = current(); if (el && !el.classList.contains('is-on')) markMenu(el); }
+  });
+}, { passive: true });
+
 // ---- Categorías por deporte (menú desplegable) ----
 const closeDropdown = () => { $('dd').classList.remove('open'); $('dd-btn').setAttribute('aria-expanded', 'false'); };
 $('dd-btn').onclick = () => $('dd-btn').setAttribute('aria-expanded', $('dd').classList.toggle('open'));
