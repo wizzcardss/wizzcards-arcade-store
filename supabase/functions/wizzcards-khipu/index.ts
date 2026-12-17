@@ -131,7 +131,7 @@ Deno.serve(async (req: Request) => {
     const k = e.khipuKey;
     const r1 = await fetch(KHIPU_API + "/banks", { headers: { "x-api-key": k } });
     const r2 = await fetch("https://khipu.com/api/3.0/banks", { headers: { "x-api-key": k }, redirect: "manual" });
-    return json({ v3: r1.status, alt: r2.status, len: k.length, uuidLike: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k), hasSpace: /\s/.test(k), hasColon: k.includes(":") }, 200, origin);
+    return json({ v3: r1.status, alt: r2.status, len: k.length, uuidLike: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k), hasSpace: /\s/.test(k), hasColon: k.includes(":"), digitsOnly: /^\d+$/.test(k), hasDash: k.includes("-"), hasLetters: /[a-z]/i.test(k), hasSymbols: /[^a-z0-9-]/i.test(k) }, 200, origin);
   }
   if (action === "config") return json({ enabled: !!(e.url && e.service && e.khipuKey) }, 200, origin);
   if (!e.url || !e.service || !e.khipuKey) return json({ error: "El pago con Khipu todavía no está activado." }, 503, origin);
