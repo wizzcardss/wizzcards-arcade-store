@@ -156,7 +156,10 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { return json({ error: "Solicitud inválida." }, 400, origin); }
   const action = String(body.action || "");
 
-  if (action === "config") return json({ enabled: ready(e), sandbox: e.base.includes("sandbox") }, 200, origin);
+  if (action === "config") {
+    const names = Object.keys(Deno.env.toObject()).filter((k) => /flow/i.test(k)).sort();
+    return json({ enabled: ready(e), sandbox: e.base.includes("sandbox"), found: names }, 200, origin);
+  }
   if (!ready(e)) return json({ error: "El pago con Flow todavía no está activado." }, 503, origin);
   const admin = db(e);
 
