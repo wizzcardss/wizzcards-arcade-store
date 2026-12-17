@@ -37,9 +37,9 @@ function done(kind, icon, title, msg, actions) {
 const shop = '<a class="btn" href="index.html#catalogo">VOLVER A LA TIENDA</a>';
 let tries = 0;
 async function check() {
-  if (!/^[0-9a-f-]{36}$/i.test(order)) return done('bad', '🤔', 'No encontramos tu pedido', 'Si ya pagaste, escríbenos por WhatsApp y lo revisamos.', shop + '<a class="btn wa" href="' + WA + encodeURIComponent('Hola WizzCards, pagué con Khipu y no veo mi pedido') + '">WHATSAPP</a>');
+  if (!/^[0-9a-f-]{36}$/i.test(order)) return done('bad', '🤔', 'No encontramos tu pedido', 'Si ya pagaste, escríbenos por WhatsApp y lo revisamos.', shop + '<a class="btn wa" href="' + WA + encodeURIComponent('Hola WizzCards, pagué con Flow y no veo mi pedido') + '">WHATSAPP</a>');
   try {
-    const r = await fetch(WIZZ_SUPABASE_URL + '/functions/v1/wizzcards-khipu', { method: 'POST', headers: { ...WIZZ_HEADERS, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'status', order }) });
+    const r = await fetch(WIZZ_SUPABASE_URL + '/functions/v1/wizzcards-flow', { method: 'POST', headers: { ...WIZZ_HEADERS, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'status', order }) });
     const s = await r.json();
     if (s.status === 'paid') {
       localStorage.setItem('wizzcart', '{}'); localStorage.removeItem('wizzkhipu');
@@ -49,8 +49,8 @@ async function check() {
     if (q.get('cancelado') && tries === 0) return done('bad', '↩️', 'Pago cancelado', 'No se realizó ningún cobro. Tus cartas siguen en el carrito por si quieres intentarlo de nuevo.', shop);
   } catch (e) {}
   tries++;
-  if (tries < 45) { if (tries === 4) $('msg').textContent = 'Khipu está verificando la transferencia con tu banco. Puede tardar un par de minutos.'; return setTimeout(check, 4000); }
-  done('bad', '⏳', 'Tu pago está en verificación', 'Cuando Khipu lo confirme te llegará un correo. Si ya pagaste no tienes que hacer nada más.', shop + '<a class="btn wa" href="' + WA + encodeURIComponent('Hola WizzCards, consulto por mi pago Khipu del pedido ' + order.slice(0, 8)) + '">WHATSAPP</a>');
+  if (tries < 45) { if (tries === 4) $('msg').textContent = 'Flow está confirmando tu pago. Puede tardar un par de minutos.'; return setTimeout(check, 4000); }
+  done('bad', '⏳', 'Tu pago está en verificación', 'Cuando Flow lo confirme te llegará un correo. Si ya pagaste no tienes que hacer nada más.', shop + '<a class="btn wa" href="' + WA + encodeURIComponent('Hola WizzCards, consulto por mi pago Flow del pedido ' + order.slice(0, 8)) + '">WHATSAPP</a>');
 }
 check();
 </script>
