@@ -78,7 +78,7 @@ async function confirm(e: Env, admin: any, token: string, expectedOrder?: string
 
 async function sendPaidEmails(e: Env, admin: any, orderId: string, oversold: boolean) {
   if (!e.gmailUser || !e.gmailPass) return;
-  const { data: o } = await admin.from("orders").select("order_number,total_clp,customer_name,customer_email,customer_phone,shipping_address,customer_notes,payment_reference,order_items(quantity,unit_price_clp,line_total_clp,cards(player_name,title,team_name,variant,card_number))").eq("id", orderId).single();
+  const { data: o } = await admin.from("orders").select("order_number,total_clp,subtotal_clp,payment_fee_clp,customer_name,customer_email,customer_phone,shipping_address,customer_notes,payment_reference,order_items(quantity,unit_price_clp,line_total_clp,cards(player_name,title,team_name,variant,card_number))").eq("id", orderId).single();
   if (!o) return;
   const lines = (o.order_items || []).map((it: any) => {
     const c = it.cards || {};
@@ -88,16 +88,19 @@ async function sendPaidEmails(e: Env, admin: any, orderId: string, oversold: boo
   const list = lines.map((l: any) => `<li>${l.q} × ${esc(l.name)} — ${money.format(l.total)}</li>`).join("");
   const text = lines.map((l: any) => l.q + " x " + l.name + " — " + money.format(l.total)).join("\n");
   const city = o.shipping_address?.city || "No indicada";
+  const fee = Number(o.payment_fee_clp || 0);
+  const feeText = fee ? "\nSubtotal cartas: " + money.format(o.subtotal_clp) + "\nRecargo pago con tarjeta (3,8%): " + money.format(fee) : "";
+  const feeHtml = fee ? `<p>Subtotal cartas: ${money.format(o.subtotal_clp)}<br>Recargo pago con tarjeta (3,8%): ${money.format(fee)}</p>` : "";
   const t = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: e.gmailUser, pass: e.gmailPass.replace(/\s/g, "") }, connectionTimeout: 12000, greetingTimeout: 12000, socketTimeout: 20000 });
   await t.sendMail({
     from: { name: "WizzCards", address: e.gmailUser }, to: "Wizzcardss@gmail.com",
     replyTo: { name: o.customer_name, address: o.customer_email },
     subject: (oversold ? "⚠️ REVISAR STOCK — " : "") + "PAGADO con Flow — Pedido #" + o.order_number + " — " + o.customer_name,
-    text: "PEDIDO PAGADO CON FLOW #" + o.order_number + "\nCliente: " + o.customer_name + "\nTeléfono: " + o.customer_phone + "\nCorreo: " + o.customer_email + "\nComuna: " + city + "\n\n" + text + "\n\nTOTAL PAGADO: " + money.format(o.total_clp) + "\nPago Flow (token): " + o.payment_reference + "\nComentarios: " + (o.customer_notes || "") + (oversold ? "\n\nOJO: una carta ya no tenía stock suficiente al confirmarse el pago. Contacta al cliente." : ""),
+    text: "PEDIDO PAGADO CON FLOW #" + o.order_number + "\nCliente: " + o.customer_name + "\nTeléfono: " + o.customer_phone + "\nCorreo: " + o.customer_email + "\nComuna: " + city + "\n\n" + text + feeText + "\n\nTOTAL PAGADO: " + money.format(o.total_clp) + "\nPago Flow (token): " + o.payment_reference + "\nComentarios: " + (o.customer_notes || "") + (oversold ? "\n\nOJO: una carta ya no tenía stock suficiente al confirmarse el pago. Contacta al cliente." : ""),
     html: `<h2>✅ Pedido #${o.order_number} PAGADO con Flow</h2>
       ${oversold ? "<p style='color:#b00'><b>OJO:</b> una carta ya no tenía stock suficiente cuando se confirmó el pago. Revisa y contacta al cliente.</p>" : ""}
       <p><b>Cliente:</b> ${esc(o.customer_name)}<br><b>Teléfono:</b> ${esc(o.customer_phone)}<br><b>Correo:</b> ${esc(o.customer_email)}<br><b>Comuna / ciudad:</b> ${esc(city)}</p>
-      <ul>${list}</ul><h3>Total pagado: ${money.format(o.total_clp)}</h3>
+      <ul>${list}</ul>${feeHtml}<h3>Total pagado: ${money.format(o.total_clp)}</h3>
       <p><b>Comentarios:</b><br>${esc(o.customer_notes || "Sin comentarios").replace(/\n/g, "<br>")}</p>
       <p><small>Pago Flow (token): ${esc(o.payment_reference)}. El stock ya se descontó en la tienda.</small></p>`,
   });
@@ -105,9 +108,9 @@ async function sendPaidEmails(e: Env, admin: any, orderId: string, oversold: boo
     from: { name: "WizzCards", address: e.gmailUser }, to: o.customer_email,
     replyTo: { name: "WizzCards", address: "Wizzcardss@gmail.com" },
     subject: "¡Pago recibido! Pedido #" + o.order_number + " — WizzCards",
-    text: "Hola " + o.customer_name + ", recibimos tu pago con Flow.\n\n" + text + "\n\nTotal pagado: " + money.format(o.total_clp) + "\n\nTe contactaremos para coordinar el envío (Starken o Bluexpress) o la entrega.\n\nWizzCards — Hunt The Rare.",
+    text: "Hola " + o.customer_name + ", recibimos tu pago con Flow.\n\n" + text + feeText + "\n\nTotal pagado: " + money.format(o.total_clp) + "\n\nTe contactaremos para coordinar el envío (Starken o Bluexpress) o la entrega.\n\nWizzCards — Hunt The Rare.",
     html: `<h2>¡Pago recibido! 🎉</h2><p>Hola ${esc(o.customer_name)}, recibimos tu pago del pedido <b>#${o.order_number}</b>.</p>
-      <ul>${list}</ul><p><b>Total pagado: ${money.format(o.total_clp)}</b></p>
+      <ul>${list}</ul>${feeHtml}<p><b>Total pagado: ${money.format(o.total_clp)}</b></p>
       <p>Te contactaremos para coordinar el envío (Starken o Bluexpress) o la entrega.</p><p>¡Gracias por comprar en WizzCards!<br><b>Hunt The Rare</b></p>`,
   });
 }
@@ -157,8 +160,7 @@ Deno.serve(async (req: Request) => {
   const action = String(body.action || "");
 
   if (action === "config") {
-    const names = Object.keys(Deno.env.toObject()).filter((k) => /flow/i.test(k)).sort();
-    return json({ enabled: ready(e), sandbox: e.base.includes("sandbox"), found: names }, 200, origin);
+    return json({ enabled: ready(e), sandbox: e.base.includes("sandbox"), feePct: 3.8 }, 200, origin);
   }
   if (!ready(e)) return json({ error: "El pago con Flow todavía no está activado." }, 503, origin);
   const admin = db(e);
