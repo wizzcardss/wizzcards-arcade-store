@@ -9,7 +9,7 @@ let sport = '', starsOnly = false; // deporte elegido en "Categorías" y subcate
 
 // ---- Estrellas y leyendas: van primero en el catálogo y en el abanico de la portada ----
 const STARS = [[/messi/, 60], [/cristiano/, 50], [/haaland/, 40], [/mbappe/, 30], [/nazario/, 20],
-  [/\bpele\b|maradona|ronaldinho|zidane|beckham|ronaldo|legend|leyenda|\bicon\b/, 10]];
+  [/\bpele\b|maradona|ronaldinho|zidane|beckham|ronaldo|baggio|maldini|gerrard|buffon|casillas|ibrahimovic|totti|kaka\b|henry|cruyff|legend|leyenda|\bicon\b|hall of fame|all-time/, 10]];
 const starText = p => [p.name, p.variant, p.collection].join(' ').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 function starScore(p) {
   if (isPageLot(p)) return 0;
@@ -18,12 +18,15 @@ function starScore(p) {
 }
 // Orden "Destacadas primero": estrellas, luego las marcadas como destacadas, luego el resto.
 const wizzRank = p => starScore(p) * 1e3 + (p.featured ? 500 : 0);
-// Para la portada se alternan los jugadores (Messi, Cristiano, Haaland, Mbappé, Ronaldo, leyendas…), la más cara de cada uno primero.
-function starCards() {
-  const groups = {};
-  data.filter(p => p.imageFront && p.stock > 0 && starScore(p)).sort((a, b) => b.price - a.price)
-    .forEach(p => (groups[starScore(p) + (starScore(p) === 10 ? ':' + p.name : '')] ||= []).push(p));
-  const lists = Object.keys(groups).sort((a, b) => parseInt(b) - parseInt(a)).map(k => groups[k]), out = [];
+// Abanico de la portada: estrellas, leyendas y toda carta disponible de $10.000 o más.
+// Se alternan los jugadores (Messi, Cristiano, Haaland, Mbappé, Ronaldo, luego el resto por su carta más cara), la más cara de cada uno primero.
+const TOP_PRICE = 10000;
+function showcaseCards() {
+  const groups = {}, big = p => starScore(p) > 10 ? starScore(p) : 0;
+  data.filter(p => p.imageFront && p.stock > 0 && !isPageLot(p) && (starScore(p) || p.price >= TOP_PRICE))
+    .sort((a, b) => b.price - a.price)
+    .forEach(p => (groups[big(p) || p.name] ||= []).push(p));
+  const lists = Object.values(groups).sort((a, b) => big(b[0]) - big(a[0]) || b[0].price - a[0].price), out = [];
   while (lists.some(l => l.length)) lists.forEach(l => l.length && out.push(l.shift()));
   return out;
 }
@@ -184,26 +187,32 @@ $('more').onclick = () => { shown += PAGE; draw(); };
 // Tocar fuera del menú lo cierra.
 document.addEventListener('click', e => { if ($('menu').classList.contains('open') && !e.target.closest('#menu, #burger')) { e.preventDefault(); e.stopPropagation(); closeMenu(); } }, true);
 
-// ---- Abanico de estrellas en la portada: pasa solo, se arrastra (mouse o dedo) y los puntos llevan a cada carta ----
+// ---- Abanico de destacadas en la portada: pasa solo, se arrastra (mouse o dedo) y los puntos (o flechas, si son muchas) llevan a cada carta ----
 function startShowcase() {
-  let list = starCards();
-  if (list.length < 3) list = data.filter(p => p.imageFront && p.stock > 0 && !isPageLot(p)).sort((a, b) => wizzRank(b) - wizzRank(a) || b.price - a.price);
-  list = list.slice(0, 10);
+  let list = showcaseCards();
+  if (list.length < 3) list = data.filter(p => p.imageFront && p.stock > 0 && !isPageLot(p)).sort((a, b) => wizzRank(b) - wizzRank(a) || b.price - a.price).slice(0, 10);
   const box = $('showcase'), fan = $('fan'), n = list.length;
   if (n < 3) return;
   box.hidden = false;
-  fan.innerHTML = list.map(p => '<a class="fan-card" draggable="false" href="product.html?id=' + encodeURIComponent(p.id) + '"><img src="' + p.imageFront + '" alt="Carta ' + esc(p.name) + '" draggable="false"></a>').join('');
-  $('sc-dots').innerHTML = list.map((p, i) => '<button aria-label="Ver ' + esc(p.name) + '"></button>').join('');
-  const cards = [...fan.children], dots = [...$('sc-dots').children];
+  fan.innerHTML = list.map(p => '<a class="fan-card" draggable="false" href="product.html?id=' + encodeURIComponent(p.id) + '"><img data-src="' + p.imageFront + '" alt="Carta ' + esc(p.name) + '" draggable="false"></a>').join('');
+  const many = n > 12;
+  $('sc-dots').innerHTML = many
+    ? '<button class="sc-step" data-step="-1" aria-label="Anterior">◀</button><span class="sc-count"></span><button class="sc-step" data-step="1" aria-label="Siguiente">▶</button>'
+    : list.map(p => '<button aria-label="Ver ' + esc(p.name) + '"></button>').join('');
+  const cards = [...fan.children], dots = many ? [] : [...$('sc-dots').children];
   let index = 0, touched = 0, drag = null, moved = false;
   const show = i => {
     index = (i + n) % n;
     cards.forEach((c, k) => c.className = 'fan-card' + (k === index ? ' is-center' : k === (index + n - 1) % n ? ' is-left' : k === (index + 1) % n ? ' is-right' : ''));
+    // Las imágenes se cargan solo al acercarse al centro, para no bajar todas al entrar.
+    [-1, 0, 1, 2].forEach(d => { const img = cards[(index + d + n) % n].firstChild; if (!img.src) img.src = img.dataset.src; });
     dots.forEach((d, k) => d.classList.toggle('on', k === index));
+    if (many) $('sc-dots').querySelector('.sc-count').textContent = (index + 1) + ' / ' + n;
     $('sc-name').textContent = list[index].name;
     $('sc-price').textContent = clp(list[index].price);
   };
   dots.forEach((d, k) => d.onclick = () => { touched = Date.now(); show(k); });
+  $('sc-dots').querySelectorAll('.sc-step').forEach(b => b.onclick = () => { touched = Date.now(); show(index + +b.dataset.step); });
   fan.addEventListener('dragstart', e => e.preventDefault());
   fan.addEventListener('pointerdown', e => { touched = Date.now(); if (e.button) return; drag = e.clientX; moved = false; });
   addEventListener('pointermove', e => {

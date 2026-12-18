@@ -56,9 +56,12 @@ html{scroll-padding-top:80px}
 .showcase-info{text-align:center;line-height:1.3;min-height:48px}
 .showcase-info b{display:block;font-size:20px}
 .showcase-info span{color:var(--gold);font-weight:700;font-size:22px}
-.dots{display:flex;justify-content:center;gap:10px}
+.dots{display:flex;justify-content:center;align-items:center;gap:10px}
 .dots button{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:#2c4670;transition:.2s}
 .dots button.on{background:var(--gold);width:26px;border-radius:6px}
+.dots .sc-step{width:auto;height:auto;padding:4px 10px;border-radius:4px;background:none;color:var(--gold);font:12px 'Press Start 2P';cursor:pointer}
+.dots .sc-step:hover{color:var(--cyan)}
+.sc-count{font:10px 'Press Start 2P';color:#bdcce1;min-width:72px;text-align:center}
 @media(max-width:520px){.fan{height:290px}.fan-card{width:160px;top:10px}.fan-card.is-left{transform:translateX(-108%) translateY(16px) rotate(-10deg) scale(.8)}.fan-card.is-right{transform:translateX(8%) translateY(16px) rotate(10deg) scale(.8)}}
 @media(max-width:1260px){.hero{overflow-x:clip}}
 @media(prefers-reduced-motion:reduce){.fan-card,.dots button{transition:none}}
