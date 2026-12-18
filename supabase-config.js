@@ -52,6 +52,7 @@ async function loadWizzCatalog(onlyId) {
           sport: card.categories ? (WIZZ_SPORTS[card.categories.name] || "") : "Fútbol",
           variant: card.variant || "Base",
           number: card.card_number || card.serial_number || "—",
+          serial: card.serial_number || "",
           price: Number(card.sale_price_clp || 0),
           stock: inventoryRow ? Math.max(0, Number(inventoryRow.quantity_available ?? 0)) : 0,
           featured: Boolean(card.is_featured),

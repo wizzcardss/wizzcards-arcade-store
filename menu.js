@@ -31,6 +31,13 @@ function showcaseCards() {
   return out;
 }
 
+// ---- Cartas especiales (filtro "Tipo de carta"): se reconocen por la variante y el número de serie ----
+const SPECIALS = [['refractor', 'Refractor / Prizm', /refractor|\bprizm\b/], ['numerada', 'Numeradas', /\/ ?\d+|numerad/],
+  ['reliquia', 'Reliquias / parches', /relic|reliquia|patch|parche|memorabilia|swatch|jersey/],
+  ['limitada', 'Ediciones limitadas y únicas', /limited|edicion unica|super rare|signature|autograf/]];
+const specialText = p => [p.variant, p.serial && '/' + p.serial].join(' ').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const specialKinds = p => SPECIALS.filter(([, , re]) => re.test(specialText(p))).map(([k]) => k);
+
 // ---- Menú ----
 // La flecha pixel queda marcando la sección elegida (Inicio al entrar, o Cartas vendidas con #vendidas).
 function markMenu(el) {
@@ -143,24 +150,29 @@ function fillFilters() {
   fill($('f-cat'), 'Todas', unique(data.map(p => p.category)));
   $('f-cat').options[0].value = 'Todas';
   fill($('f-team'), 'Todos', unique(data.filter(p => !isPageLot(p)).map(p => p.team)));
+  // Cada tipo muestra cuántas cartas disponibles tiene.
+  const count = k => data.filter(p => p.stock > 0 && specialKinds(p).some(x => !k || x === k)).length;
+  $('f-type').replaceChildren(new Option('Todas', ''), new Option('★ Todas las especiales (' + count() + ')', 'todas'),
+    ...SPECIALS.map(([k, label]) => new Option(label + ' (' + count(k) + ')', k)));
 }
 function clearFilters() {
-  $('f-team').value = $('f-price').value = $('search').value = '';
+  $('f-team').value = $('f-price').value = $('f-type').value = $('search').value = '';
   sport = ''; starsOnly = false;
 }
 function wizzFilter(list) {
   fillFilters();
-  const team = $('f-team').value, price = $('f-price').value;
+  const team = $('f-team').value, price = $('f-price').value, type = $('f-type').value;
   const [min, max] = price ? price.split('-').map(Number) : [0, Infinity];
-  const active = [category !== 'Todas', team, price, starsOnly].filter(Boolean).length;
+  const active = [category !== 'Todas', team, price, type, starsOnly].filter(Boolean).length;
   $('filterbtn').textContent = 'FILTROS' + (active ? ' (' + active + ')' : '') + ($('filters').classList.contains('open') ? ' ▴' : ' ▾');
   list = list.filter(p => (!team || p.team === team) && p.price >= min && p.price <= (max || Infinity) &&
-    (!sport || (p.sport ?? 'Fútbol') === sport && !isPageLot(p)) && (!starsOnly || starScore(p)));
+    (!sport || (p.sport ?? 'Fútbol') === sport && !isPageLot(p)) && (!starsOnly || starScore(p)) &&
+    (!type || specialKinds(p).some(k => type === 'todas' || k === type)));
   return wizzView(list);
 }
 $('filterbtn').onclick = () => { $('filterbtn').setAttribute('aria-expanded', $('filters').classList.toggle('open')); draw(); };
 $('f-cat').onchange = () => { category = $('f-cat').value; draw(); };
-['f-team', 'f-price'].forEach(id => $(id).onchange = draw);
+['f-team', 'f-price', 'f-type'].forEach(id => $(id).onchange = draw);
 $('f-clear').onclick = () => { clearFilters(); category = 'Todas'; $('f-cat').value = category; draw(); };
 
 // ---- Disponibles / Vendidas (se cambia desde el menú) ----
@@ -175,7 +187,7 @@ function wizzView(list) {
 
 // ---- Ver más ----
 function wizzPage(list) {
-  const key = [view, sport, starsOnly, category, $('search').value, $('sort').value, $('f-team').value, $('f-price').value].join('|');
+  const key = [view, sport, starsOnly, category, $('search').value, $('sort').value, $('f-team').value, $('f-price').value, $('f-type').value].join('|');
   if (key !== lastKey) { lastKey = key; shown = PAGE; }
   const left = list.length - shown;
   $('more').hidden = left <= 0;
