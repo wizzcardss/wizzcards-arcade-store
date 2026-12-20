@@ -117,7 +117,7 @@ async function getWizzStockSnapshot(cardIds) {
 
 let _wizzPackGeo = null;
 async function wizzPackGeo() {
-  if (!_wizzPackGeo) { try { _wizzPackGeo = await fetch("assets/mil/packs.json?v=1").then(r => r.json()); } catch (e) { _wizzPackGeo = {}; } }
+  if (!_wizzPackGeo) { try { _wizzPackGeo = await fetch("assets/mil/packs.json?v=2").then(r => r.json()); } catch (e) { _wizzPackGeo = {}; } }
   return _wizzPackGeo;
 }
 function wizzPackPage(name) { const m = String(name || "").match(/P[aá]gina\s+(\d+)/i); return m ? m[1].padStart(2, "0") : null; }
