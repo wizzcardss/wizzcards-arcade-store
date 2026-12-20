@@ -107,9 +107,9 @@ async function getWizzStockSnapshot(cardIds) {
 (function () {
   const css = document.createElement("style");
   css.textContent = ".pk-wrap{position:relative;display:block;height:420px;aspect-ratio:3/4;max-width:100%}.pk-wrap img{width:100%!important;height:100%!important;object-fit:fill!important;padding:0!important;display:block}.pk-wrap.tile{height:auto;width:100%}" +
-    ".pk-sold,.pk-res,.pk-box{position:absolute;box-sizing:border-box;border-radius:4px}.pk-sold{background:#000a;border:2px solid #e02020;display:grid;place-items:center;overflow:hidden;pointer-events:none}" +
-    ".pk-sold svg{position:absolute;inset:0;width:100%;height:100%}.pk-sold line{stroke:#e02020;stroke-width:6;vector-effect:non-scaling-stroke}.pk-sold b,.pk-res b{position:relative;background:#d01818;color:#fff;font:bold 11px Arial;padding:3px 6px;border-radius:4px;letter-spacing:.5px;box-shadow:0 2px 6px #0009;text-align:center}" +
-    ".pk-res{background:#0007;display:grid;place-items:center;pointer-events:none}.pk-res b{background:#c98a00}.pk-box{pointer-events:none;border:0}.pk-box.sel{border:3px solid #25d9ff;background:#25d9ff33;box-shadow:0 0 14px #25d9ffcc}" +
+    ".pk-sold,.pk-res,.pk-box{position:absolute;box-sizing:border-box;border-radius:4px;container-type:inline-size}.pk-sold{background:#0000004d;display:grid;place-items:center;overflow:hidden;pointer-events:none}" +
+    ".pk-sold svg{position:absolute;inset:0;width:100%;height:100%}.pk-sold line{stroke:#e8302a;stroke-width:5cqw;stroke-linecap:round;vector-effect:non-scaling-stroke}.pk-sold b,.pk-res b{position:relative;background:#e8302a;color:#fff;font:bold 15cqw Arial,sans-serif;padding:3cqw 5cqw;border-radius:4cqw;letter-spacing:.5px;text-align:center;line-height:1.1}" +
+    ".pk-res{background:#0006;display:grid;place-items:center;pointer-events:none}.pk-res b{background:#c98a00;font-size:12cqw}.pk-box{pointer-events:none;border:0}.pk-box.sel{border:3px solid #25d9ff;background:#25d9ff33;box-shadow:0 0 14px #25d9ffcc}" +
     ".pk-pick{margin:14px 0}.pk-pick label{display:block;font-weight:bold;color:#ffd21c;margin-bottom:6px}.pk-pick select,.pk-tile select{width:100%;padding:11px;background:#0b1730;color:#f4f7ff;border:1px solid #25d9ff;font-size:16px}.pk-list{margin-top:8px;font-size:15px;color:#cfe3ff}.pk-list span{display:inline-block;margin:3px 6px 3px 0;padding:4px 8px;background:#075bff44;border:1px solid #25d9ff}.pk-list button{background:none;border:0;color:#ff8a8a;cursor:pointer;font-size:16px}" +
     ".pk-tile{margin-top:6px}@media(max-width:700px){.pk-wrap{height:320px}.pk-wrap.tile{height:auto}}";
   document.head.appendChild(css);
@@ -149,11 +149,13 @@ async function wizzPackZoomSrc(url, items, geo) {
     const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext("2d"); g.drawImage(img, 0, 0);
     items.filter(i => i.status !== "available").forEach(it => {
       const b = geo[it.position - 1]; if (!b) return; const x = b[0] * c.width, y = b[1] * c.height, w = b[2] * c.width, h = b[3] * c.height;
-      g.fillStyle = "rgba(0,0,0,.62)"; g.fillRect(x, y, w, h);
-      g.strokeStyle = "#e02020"; g.lineWidth = Math.max(8, w * .04); g.strokeRect(x, y, w, h);
-      if (it.status === "sold") { g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y + h); g.moveTo(x + w, y); g.lineTo(x, y + h); g.stroke(); }
-      g.fillStyle = it.status === "sold" ? "#d01818" : "#c98a00"; const fs = Math.max(26, w * .13), t = it.status === "sold" ? "VENDIDA" : "RESERVADA";
-      g.font = "bold " + fs + "px Arial"; const tw = g.measureText(t).width + fs; g.fillRect(x + w / 2 - tw / 2, y + h / 2 - fs * .8, tw, fs * 1.5); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(t, x + w / 2, y + h / 2 + fs * .35);
+      g.fillStyle = "rgba(0,0,0,.3)"; g.fillRect(x, y, w, h);
+      const red = it.status === "sold" ? "#e8302a" : "#c98a00";
+      if (it.status === "sold") { g.strokeStyle = red; g.lineWidth = w * .05; g.lineCap = "round"; g.beginPath(); g.moveTo(x + w * .06, y + h * .04); g.lineTo(x + w * .94, y + h * .96); g.moveTo(x + w * .94, y + h * .04); g.lineTo(x + w * .06, y + h * .96); g.stroke(); }
+      const t = it.status === "sold" ? "VENDIDA" : "RESERVADA", fs = w * (it.status === "sold" ? .15 : .12);
+      g.font = "bold " + fs + "px Arial"; const tw = g.measureText(t).width + fs * .9, th = fs * 1.4, rx = x + w / 2 - tw / 2, ry = y + h / 2 - th / 2, r = fs * .3;
+      g.fillStyle = red; g.beginPath(); g.moveTo(rx + r, ry); g.arcTo(rx + tw, ry, rx + tw, ry + th, r); g.arcTo(rx + tw, ry + th, rx, ry + th, r); g.arcTo(rx, ry + th, rx, ry, r); g.arcTo(rx, ry, rx + tw, ry, r); g.fill();
+      g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, x + w / 2, y + h / 2 + fs * .04);
     });
     return c.toDataURL("image/jpeg", .9);
   } catch (e) { return url; }
