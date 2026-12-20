@@ -43,7 +43,7 @@ async function check() {
     const r = await fetch(PAYFN, { method: 'POST', headers: { ...WIZZ_HEADERS, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'status', order }) });
     const s = await r.json();
     if (s.status === 'paid') {
-      localStorage.setItem('wizzcart', '{}'); localStorage.removeItem('wizzkhipu'); localStorage.removeItem('wizzpayvia');
+      localStorage.setItem('wizzcart', '{}'); localStorage.removeItem('wizzpicks'); localStorage.removeItem('wizzkhipu'); localStorage.removeItem('wizzpayvia');
       return done('ok', '✅', '¡Pago recibido! Pedido #' + s.order_number, 'Te enviamos la confirmación a tu correo. Te contactaremos para coordinar el envío por Starken o Bluexpress, o la entrega.', shop);
     }
     if (s.status === 'cancelled') return done('bad', '⌛', 'El pago no se completó', 'La reserva de tus cartas venció o el pago se anuló. Puedes volver a intentarlo desde el carrito.', shop);

@@ -205,7 +205,7 @@ Deno.serve(async (req: Request) => {
   const fullName = firstName + " " + lastName;
   const { data: created, error: createError } = await admin.rpc("wizz_create_payment_order", {
     p_provider: "mercadopago",
-    p_items: items.map((it: any) => ({ id: String(it.id), quantity: Number(it.quantity) })),
+    p_items: items.map((it: any) => ({ id: String(it.id), quantity: Number(it.quantity), picks: Array.isArray(it.picks) ? it.picks.map((x: any) => String(x)).filter((x: string) => UUID.test(x)).slice(0, 50) : [] })),
     p_name: fullName, p_email: email, p_phone: phone, p_city: city, p_notes: notes,
   });
   if (createError) {
@@ -213,6 +213,8 @@ Deno.serve(async (req: Request) => {
     const card = m.split(":").slice(1).join(":").trim();
     if (m.startsWith("SIN_STOCK")) return json({ error: (card || "Una carta") + " ya no está disponible (puede estar en otro pago en curso). Actualiza tu carrito." }, 409, origin);
     if (m.startsWith("CARTA_DE_VENDEDOR")) return json({ error: (card || "Una carta") + " es de un vendedor asociado: consúltala por WhatsApp o envía el pedido con el formulario." }, 409, origin);
+    if (m.startsWith("ELECCION_NO_DISPONIBLE")) return json({ error: "Una de las cartas que elegiste en " + (card || "la página") + " acaba de ser tomada por otro cliente. Actualiza la página y elige otra." }, 409, origin);
+    if (m.startsWith("ELECCION_INVALIDA")) return json({ error: "Elige la carta que quieres en " + (card || "la página") + " antes de pagar." }, 409, origin);
     if (m.startsWith("CARTA_NO_DISPONIBLE")) return json({ error: "Una de las cartas ya no está publicada. Actualiza el catálogo." }, 409, origin);
     console.error("create order failed", m);
     return json({ error: "No pudimos crear el pedido. Intenta nuevamente." }, 500, origin);
