@@ -27,7 +27,7 @@ button{cursor:pointer;padding:10px 14px;background:var(--blue);color:#fff;border
 <div class="bar"><label>Buscar por nombre, correo o favorito (ej. Messi)<input id="q" placeholder="Messi"></label><label class="chk"><input type="checkbox" id="onlyopt"> Solo los que aceptan correos</label><button id="csv" class="ghost">⬇ Descargar Excel (CSV)</button><button id="out" class="ghost">Salir</button></div>
 <div class="status" id="st"></div><div class="list" id="list"></div></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261224"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261225"></script>
 <script>
 const client = window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
