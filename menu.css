@@ -46,7 +46,7 @@ html{scroll-padding-top:80px}
 .showcase-title{font:10px 'Press Start 2P';color:var(--gold)}
 .fan{position:relative;width:100%;height:400px;touch-action:pan-y;user-select:none;cursor:grab}
 .fan.dragging{cursor:grabbing}
-.fan-card{position:absolute;left:50%;top:20px;width:215px;aspect-ratio:5/7;transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;transition:transform .45s ease,opacity .45s ease;-webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform,opacity}
+.fan-card{position:absolute;left:50%;top:20px;width:215px;height:301px;transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;transition:transform .45s ease,opacity .45s ease;-webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform,opacity}
 .fan-card img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 12px 20px #000c);-webkit-user-drag:none}
 .fan-card.is-center{transform:translateX(-50%) scale(1.06);opacity:1;z-index:3;pointer-events:auto}
 .fan-card.is-center img{filter:drop-shadow(0 0 22px #25d9ffaa) drop-shadow(0 14px 22px #000c)}
@@ -63,7 +63,7 @@ html{scroll-padding-top:80px}
 .dots .sc-step{width:auto;height:auto;padding:4px 10px;border-radius:4px;background:none;color:var(--gold);font:12px 'Press Start 2P';cursor:pointer}
 .dots .sc-step:hover{color:var(--cyan)}
 .sc-count{font:10px 'Press Start 2P';color:#bdcce1;min-width:72px;text-align:center}
-@media(max-width:520px){.fan{height:290px}.fan-card{width:160px;top:10px}.fan-card.is-left{transform:translateX(-108%) translateY(16px) rotate(-10deg) scale(.8)}.fan-card.is-right{transform:translateX(8%) translateY(16px) rotate(10deg) scale(.8)}}
+@media(max-width:520px){.fan{height:290px}.fan-card{width:160px;height:224px;top:10px}.fan-card.is-left{transform:translateX(-108%) translateY(16px) rotate(-10deg) scale(.8)}.fan-card.is-right{transform:translateX(8%) translateY(16px) rotate(10deg) scale(.8)}}
 @media(max-width:1260px){.hero{overflow-x:clip}}
 @media(prefers-reduced-motion:reduce){.fan-card,.dots button{transition:none}}
 /* Botón flotante de WhatsApp */
