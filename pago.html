@@ -25,7 +25,7 @@ a.wa{background:#1fb866;border-color:#7dffb8;margin-left:6px}
   <p id="msg">Esto toma unos segundos. No cierres esta página.</p>
   <div id="actions"></div>
 </main>
-<script src="supabase-config.js?v=3"></script>
+<script src="analytics.js?v=1"></script><script src="supabase-config.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search), order = q.get('pedido') || localStorage.getItem('wizzkhipu') || '';
@@ -43,6 +43,7 @@ async function check() {
     const r = await fetch(PAYFN, { method: 'POST', headers: { ...WIZZ_HEADERS, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'status', order }) });
     const s = await r.json();
     if (s.status === 'paid') {
+      try { const items = JSON.parse(localStorage.getItem('wizzgacart') || '[]'); if (window.gtag && order) gtag('event', 'purchase', { transaction_id: s.order_number ? String(s.order_number) : order, currency: 'CLP', value: items.reduce((t, i) => t + i.price * i.quantity, 0), payment_type: PROV, items }); localStorage.removeItem('wizzgacart'); } catch (e) {}
       localStorage.setItem('wizzcart', '{}'); localStorage.removeItem('wizzpicks'); localStorage.removeItem('wizzkhipu'); localStorage.removeItem('wizzpayvia');
       return done('ok', '✅', '¡Pago recibido! Pedido #' + s.order_number, 'Te enviamos la confirmación a tu correo. Te contactaremos para coordinar el envío por Starken o Bluexpress, o la entrega.', shop);
     }

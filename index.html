@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <script>/* En github.io se redirige a wizzcards.cl, salvo la vista previa (?preview) para revisar cambios antes de publicarlos. */if(location.hostname==="wizzcardss.github.io"){let preview=false;try{if(/[?&]preview\b/.test(location.search))sessionStorage.setItem("wizzPreview","1");preview=sessionStorage.getItem("wizzPreview")==="1"}catch(e){}if(!preview)location.replace("https://wizzcards.cl"+location.pathname.replace(/^\/wizzcards-arcade-store/,"")+location.search+location.hash)}</script>
+<script src="analytics.js?v=1"></script>
 <script>try{if(sessionStorage.getItem('wizzSeen')==="1"||location.hash)document.documentElement.classList.add("wizz-seen")}catch(e){}</script><style>html.wizz-seen #splash{display:none}</style>
 <meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"WizzCards","alternateName":"WizzCards Tienda de Coleccionables","url":"https://wizzcards.cl/","logo":"https://wizzcards.cl/assets/icon-192.png","image":"https://wizzcards.cl/assets/compartir.jpg","description":"Cartas de fútbol Topps, Panini y Leaf en Chile. Envíos a todo Chile.","email":"contacto@wizzcards.cl","telephone":"+56945678616","address":{"@type":"PostalAddress","addressCountry":"CL"},"sameAs":["https://www.instagram.com/wizzcards"]}</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050914"><title>WizzCards | Tienda de Coleccionables — Hunt The Rare</title>
@@ -63,7 +64,7 @@ async function addCartItem(id){
  try{
   const stocks=await getWizzStockSnapshot([id]);const available=stocks[id]||0;const current=Number(cart[id]||0);p.stock=available;
   if(current>=available){update();notify(available>0?'Solo hay '+available+' unidad(es) disponible(s).':'Esta carta no tiene stock disponible.');return}
-  cart[id]=current+1;save();notify('¡Carta agregada al carrito!');
+  cart[id]=current+1;save();notify('¡Carta agregada al carrito!');wizzTrack('add_to_cart',[{p,q:1}]);
  }catch(error){console.error(error);notify('No pudimos comprobar el stock. Intenta nuevamente.')}
 }
 function draw(){const plain=t=>t.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');let q=plain($('search').value),s=$('sort').value;let a=data.filter(p=>(category==='Todas'||p.category===category)&&plain([p.name,p.team,p.collection,p.variant,p.description].join(' ')).includes(q));if(s==='low')a.sort((x,y)=>x.price-y.price);if(s==='high')a.sort((x,y)=>y.price-x.price);if(s==='name')a.sort((x,y)=>x.name.localeCompare(y.name));if(s==='featured')a.sort((x,y)=>wizzRank(y)-wizzRank(x));a=wizzFilter(a);$('result').textContent=a.length+' cartas';a=wizzPage(a);$('grid').innerHTML=a.length?a.map(p=>(packs[p.id]?'<article class="product" data-pack="'+p.id+'">':'<article class="product">')+'<a class="product-link" href="product.html?id='+encodeURIComponent(p.id)+'" style="color:inherit;text-decoration:none;display:block"><div class="visual">'+(p.imageFront?(packs[p.id]?'<div class="pk-wrap tile"><img loading="lazy" decoding="async" src="'+p.imageFront+'" alt="Cartas a $1.000 '+esc(p.name)+'">'+wizzPackOverlay(packs[p.id],packGeo[wizzPackPage(p.name)],'')+'</div>':'<img loading="lazy" decoding="async" src="'+p.imageFront+'" alt="Carta '+esc(p.name)+'">'):'<span>'+esc(p.name.split(' ').slice(-1)[0].toUpperCase())+'</span>')+(p.stock<=0?'<div class="sold-banner"><b>VENDIDA<small>WIZZCARDS</small></b></div>':'')+'<i class="tag">'+esc(p.category)+'</i></div><h3>'+esc(p.name)+'</h3><p>'+esc(p.team)+'</p><div class="details">'+esc(p.collection)+'<br>'+esc(p.variant)+' · #'+esc(p.number)+'</div><div class="buy"><span class="price">'+clp(p.price)+'</span><span class="muted">VER DETALLE</span></div></a>'+(p.stock<=0?'<button class="add" disabled style="opacity:.65;cursor:not-allowed">'+(packs[p.id]?'PÁGINA VENDIDA':'CARTA VENDIDA')+'</button>':packs[p.id]?'<div class="pk-tile"><select data-pksel="'+p.id+'" aria-label="Elige tu carta de '+esc(p.name)+'">'+wizzPickOptions(packs[p.id],(wizzPicks()[p.id]||[]))+'</select></div><button class="add" data-addpack="'+p.id+'">+ AGREGAR LA CARTA ELEGIDA</button>':'<button class="add" data-add="'+p.id+'">+ AGREGAR</button>')+'</article>').join(''):'<p>No encontramos cartas con esa búsqueda.</p>';document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addCartItem(b.dataset.add));document.querySelectorAll('[data-addpack]').forEach(b=>b.onclick=()=>addPackItem(b.dataset.addpack));document.querySelectorAll('[data-pksel]').forEach(sl=>sl.onchange=()=>{const art=sl.closest('article');art.querySelectorAll('.pk-box').forEach(b=>b.classList.toggle('sel',b.dataset.pk===sl.value))})}
@@ -71,7 +72,7 @@ async function addPackItem(id){
  const sl=document.querySelector('[data-pksel="'+id+'"]'),v=sl&&sl.value;if(!v){notify('Elige primero la carta en el menú desplegable.');if(sl)sl.focus();return}
  const fresh=(await loadWizzPackItems([id]))[id]||[],it=fresh.find(x=>x.id===v);if(fresh.length)packs[id]=fresh;
  if(!it||it.status!=='available'){draw();notify('Esa carta ya no está disponible. Elige otra.');return}
- const all=wizzPicks();all[id]=[...(cart[id]?(all[id]||[]):[]),{id:it.id,name:it.name}];wizzSavePicks(all);cart[id]=all[id].length;save();draw();notify('Agregaste '+it.name+' al carrito')
+ const all=wizzPicks();all[id]=[...(cart[id]?(all[id]||[]):[]),{id:it.id,name:it.name}];wizzSavePicks(all);cart[id]=all[id].length;save();draw();notify('Agregaste '+it.name+' al carrito');wizzTrack('add_to_cart',[{p:data.find(x=>x.id===id),q:1}])
 }
 function save(){localStorage.setItem('wizzcart',JSON.stringify(cart));update()}
 let lastCount=null;
@@ -117,7 +118,8 @@ function payView(){
  $('generate').textContent='ENVIAR SOLICITUD (TRANSFERENCIA O EFECTIVO)';
 }
 document.querySelectorAll('input[name=paymode]').forEach(r=>r.onchange=payView);
-const _openModal=$('checkout').onclick;$('checkout').onclick=async()=>{await _openModal();payView()};
+const cartRows=()=>Object.entries(cart).map(([id,q])=>({p:data.find(x=>x.id===id),q}));
+const _openModal=$('checkout').onclick;$('checkout').onclick=async()=>{await _openModal();payView();wizzTrack('begin_checkout',cartRows())};
 $('pay-khipu').onclick=async()=>{
  if(!await syncCartStock(true))return;
  const firstName=$('buyer').value.trim(),lastName=$('surname').value.trim(),phone=$('phone').value.trim(),email=$('email').value.trim(),city=$('city').value.trim(),notes=($('notes').value.trim()+packNote()).trim();
@@ -131,6 +133,7 @@ $('pay-khipu').onclick=async()=>{
   const res=await r.json().catch(()=>({}));
   if(!r.ok||!res.payment_url)throw new Error(res.error||'No pudimos iniciar el pago. Intenta nuevamente.');
   localStorage.setItem('wizzkhipu',res.order);localStorage.setItem('wizzpayvia',PAYVIA);
+  wizzTrack('add_payment_info',cartRows(),{payment_type:PAYNAME});try{localStorage.setItem('wizzgacart',JSON.stringify(wizzGaItems(cartRows())))}catch(e){}
   location.href=res.payment_url;
  }catch(err){$('output').innerHTML='<p class="notice">'+esc(err.message)+'</p>';button.disabled=false;payView()}
 };
@@ -150,6 +153,7 @@ $('generate').onclick=async()=>{
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'No pudimos enviar tu solicitud. Intenta nuevamente.');
+  wizzTrack('generate_lead',cartRows(),{payment_type:'Transferencia o efectivo'});
   cart={};save();
   $('output').innerHTML='<p class="notice">¡Solicitud enviada correctamente! Recibirás una copia de confirmación en tu correo. WizzCards revisará disponibilidad, entrega y pago antes de aprobar la compra.</p><button class="primary" id="finish">CERRAR</button>';
   $('finish').onclick=()=>{$('modal').classList.remove('open');$('output').innerHTML='';$('buyer').value='';$('surname').value='';$('phone').value='';$('email').value='';$('city').value='';$('notes').value=''};
