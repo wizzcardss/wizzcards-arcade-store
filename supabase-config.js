@@ -166,3 +166,17 @@ function wizzSavePicks(p) { localStorage.setItem("wizzpicks", JSON.stringify(p))
 function wizzPickOptions(items, picked) {
   return '<option value="">— Elige una carta —</option>' + items.map(it => '<option value="' + it.id + '"' + (it.status !== "available" || picked.some(p => p.id === it.id) ? " disabled" : "") + ">" + it.name.replace(/[<>&"]/g, "") + (it.status === "sold" ? " — vendida" : it.status === "reserved" ? " — reservada" : picked.some(p => p.id === it.id) ? " — en tu carrito" : "") + "</option>").join("");
 }
+
+// Cuenta de cliente: si hay sesión guardada, rellena los datos del pedido (sin cargar supabase-js).
+async function wizzPrefillBuyer() {
+  try {
+    const raw = localStorage.getItem("sb-vvrfjlsfhbivpbnweujk-auth-token"); if (!raw) return;
+    const s = JSON.parse(raw); if (!s.access_token || (s.expires_at && s.expires_at * 1000 < Date.now())) return;
+    const r = await fetch(WIZZ_SUPABASE_URL + "/rest/v1/wizz_profiles?select=first_name,last_name,phone,email,city,address&limit=1", { headers: { apikey: WIZZ_SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + s.access_token } });
+    if (!r.ok) return; const p = (await r.json())[0]; if (!p) return;
+    const set = (id, v) => { const el = document.getElementById(id); if (el && !el.value && v) el.value = v; };
+    set("buyer", p.first_name); set("surname", p.last_name); set("phone", p.phone); set("email", p.email); set("city", [p.address, p.city].filter(Boolean).join(", "));
+    const a = document.getElementById("acct-link"); if (a) a.textContent = "Hola, " + (p.first_name || "mi cuenta");
+  } catch (e) {}
+}
+document.addEventListener("DOMContentLoaded", wizzPrefillBuyer);

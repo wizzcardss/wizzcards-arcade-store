@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050914"><title>Mi cuenta | WizzCards</title>
+<link rel="icon" href="favicon.ico">
+<style>
+:root{--bg:#050914;--panel:#101c32;--blue:#075bff;--cyan:#25d9ff;--gold:#ffd21c;--white:#f4f7ff;--muted:#aab9d2;--line:#1e4b91;--red:#e02020}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102d65,transparent 55%),var(--bg);color:var(--white);font:17px Arial,sans-serif}
+.wrap{max-width:760px;margin:30px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:3px;color:#fff;text-decoration:none}.brand small{display:block;color:var(--gold);font-size:11px;margin-top:6px;letter-spacing:1px}
+a{color:var(--cyan)}.panel{margin-top:22px;padding:22px;background:linear-gradient(155deg,#152847,#0d172a);border:1px solid var(--line);box-shadow:0 0 24px #075bff1a}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;color:var(--cyan);margin:18px 0 6px}.muted{color:var(--muted);line-height:1.5;font-size:15px}
+label{display:block;margin:12px 0;color:#dce8fa;font-size:15px}
+input,textarea{display:block;width:100%;margin-top:6px;padding:11px;background:#071225;color:#fff;border:1px solid var(--line);border-radius:5px;font:inherit}
+textarea{min-height:70px;resize:vertical}
+button{cursor:pointer;padding:12px 18px;background:var(--blue);color:#fff;border:1px solid var(--cyan);border-radius:4px;font:inherit;font-weight:bold}
+button.ghost{background:transparent}button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hidden{display:none!important}
+.status{margin-top:14px;padding:11px;background:#0b2342;border-left:3px solid var(--cyan);white-space:pre-wrap}.status.err{border-color:var(--red);background:#2a0d14}.status:empty{display:none}
+.linkbtn{background:none;border:0;color:var(--cyan);padding:0;text-decoration:underline;font-weight:normal}
+.tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{flex:1;background:transparent}.tabs button.on{background:var(--blue)}
+.check{display:flex;gap:10px;align-items:flex-start;background:#0b2342;padding:12px;border:1px solid var(--line);border-radius:5px;line-height:1.4}.check input{width:auto;margin:3px 0 0}
+.mini{font-size:13px;color:var(--muted)}
+@media(max-width:640px){.row{grid-template-columns:1fr}.panel{padding:16px}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a class="brand" href="index.html">WIZZCARDS<small>MI CUENTA · HUNT THE RARE</small></a><a href="index.html#catalogo">← Volver a la tienda</a></div>
+
+<section class="panel" id="auth-panel">
+  <div class="tabs"><button id="tab-reg" class="on" type="button">CREAR CUENTA</button><button id="tab-log" type="button">YA TENGO CUENTA</button></div>
+
+  <form id="reg-form">
+    <h1>Crea tu cuenta</h1>
+    <p class="muted">Con tu cuenta compras más rápido: tus datos de envío quedan guardados. Por ahora las cuentas son solo para comprar.</p>
+    <div class="row"><label>Nombre<input id="r-first" required maxlength="80" autocomplete="given-name"></label><label>Apellido<input id="r-last" required maxlength="80" autocomplete="family-name"></label></div>
+    <div class="row"><label>Correo<input id="r-email" type="email" required autocomplete="email"></label><label>Teléfono / WhatsApp<input id="r-phone" required maxlength="40" autocomplete="tel" placeholder="+56 9 ..."></label></div>
+    <div class="row"><label>Dirección de envío <span class="mini">(opcional, puedes dejarla para cuando compres)</span><input id="r-address" maxlength="250" autocomplete="street-address"></label><label>Comuna / ciudad<input id="r-city" maxlength="120" autocomplete="address-level2"></label></div>
+    <label>Contraseña <span class="mini">(mínimo 8 caracteres)</span><input id="r-pass" type="password" required minlength="8" autocomplete="new-password"></label>
+    <h2>Tus favoritos ★</h2>
+    <label>Jugador, equipo o selección favorita <span class="mini">(puedes escribir varios separados por coma)</span><textarea id="r-fav" maxlength="500" placeholder="Ej: Messi, Colo-Colo, Chile"></textarea></label>
+    <label class="check"><input id="r-notify" type="checkbox"><span>Sí, quiero recibir un correo cuando WizzCards tenga cartas de mis favoritos. <span class="mini">Es opcional: si no marcas esta casilla no te enviaremos avisos, y puedes cambiarlo cuando quieras.</span></span></label>
+    <p><button type="submit" id="r-submit">CREAR MI CUENTA</button></p>
+    <div class="status" id="r-status"></div>
+  </form>
+
+  <form id="log-form" class="hidden">
+    <h1>Ingresar</h1>
+    <label>Correo<input id="l-email" type="email" required autocomplete="username"></label>
+    <label>Contraseña<input id="l-pass" type="password" required autocomplete="current-password"></label>
+    <p><button type="submit">ENTRAR</button></p>
+    <p><button class="linkbtn" type="button" id="forgot">Olvidé mi contraseña</button></p>
+    <div class="status" id="l-status"></div>
+  </form>
+</section>
+
+<section class="panel hidden" id="newpass-panel">
+  <h1>Nueva contraseña</h1>
+  <label>Contraseña nueva <span class="mini">(mínimo 8 caracteres)</span><input id="np" type="password" minlength="8" autocomplete="new-password"></label>
+  <p><button type="button" id="np-save">GUARDAR</button></p><div class="status" id="np-status"></div>
+</section>
+
+<section class="panel hidden" id="me-panel">
+  <h1 id="hello">Hola</h1>
+  <p class="muted">Estos datos se rellenan solos cuando compras en WizzCards.</p>
+  <form id="me-form">
+    <div class="row"><label>Nombre<input id="m-first" required maxlength="80"></label><label>Apellido<input id="m-last" required maxlength="80"></label></div>
+    <div class="row"><label>Correo<input id="m-email" disabled></label><label>Teléfono / WhatsApp<input id="m-phone" required maxlength="40"></label></div>
+    <div class="row"><label>Dirección de envío<input id="m-address" maxlength="250"></label><label>Comuna / ciudad<input id="m-city" maxlength="120"></label></div>
+    <h2>Tus favoritos ★</h2>
+    <label>Jugador, equipo o selección favorita <span class="mini">(varios separados por coma)</span><textarea id="m-fav" maxlength="500"></textarea></label>
+    <label class="check"><input id="m-notify" type="checkbox"><span>Quiero recibir un correo cuando WizzCards tenga cartas de mis favoritos.</span></label>
+    <p><button type="submit">GUARDAR CAMBIOS</button> <button type="button" class="ghost" id="logout">Cerrar sesión</button></p>
+    <div class="status" id="m-status"></div>
+  </form>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261223"></script>
+<script>
+const client = window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+const say = (id, msg, err) => { $(id).textContent = msg || ''; $(id).classList.toggle('err', !!err); };
+const show = p => ['auth-panel', 'newpass-panel', 'me-panel'].forEach(x => $(x).classList.toggle('hidden', x !== p));
+const mailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function tab(reg) { $('reg-form').classList.toggle('hidden', !reg); $('log-form').classList.toggle('hidden', reg); $('tab-reg').classList.toggle('on', reg); $('tab-log').classList.toggle('on', !reg); }
+$('tab-reg').onclick = () => tab(true); $('tab-log').onclick = () => tab(false);
+if (location.hash === '#ingresar') tab(false);
+
+$('reg-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('r-email').value.trim().toLowerCase(), pass = $('r-pass').value;
+  if (!mailOk(email)) return say('r-status', 'Escribe un correo válido.', true);
+  if (pass.length < 8) return say('r-status', 'La contraseña debe tener al menos 8 caracteres.', true);
+  const fav = $('r-fav').value.trim(), notify = $('r-notify').checked && fav.length > 0;
+  if ($('r-notify').checked && !fav) return say('r-status', 'Para enviarte avisos, escribe al menos un jugador, equipo o selección favorita.', true);
+  $('r-submit').disabled = true; say('r-status', 'Creando tu cuenta…');
+  const { data, error } = await client.auth.signUp({ email, password: pass, options: { emailRedirectTo: location.origin + location.pathname, data: {
+    first_name: $('r-first').value.trim(), last_name: $('r-last').value.trim(), phone: $('r-phone').value.trim(),
+    address: $('r-address').value.trim(), city: $('r-city').value.trim(), favorites: fav, notify_email: notify } } });
+  $('r-submit').disabled = false;
+  if (error) return say('r-status', /registered|exists/i.test(error.message) ? 'Ese correo ya tiene una cuenta. Usa "Ya tengo cuenta".' : 'No pudimos crear la cuenta: ' + error.message, true);
+  if (data.user && data.user.identities && data.user.identities.length === 0) return say('r-status', 'Ese correo ya tiene una cuenta. Usa "Ya tengo cuenta".', true);
+  if (data.session) return refresh();
+  say('r-status', '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Ábrelo (revisa también spam) y vuelve a ingresar.');
+});
+
+$('log-form').addEventListener('submit', async e => {
+  e.preventDefault(); say('l-status', 'Entrando…');
+  const { error } = await client.auth.signInWithPassword({ email: $('l-email').value.trim(), password: $('l-pass').value });
+  if (error) return say('l-status', /confirm/i.test(error.message) ? 'Primero confirma tu correo con el mensaje que te enviamos.' : 'Correo o contraseña incorrectos.', true);
+  say('l-status', ''); refresh();
+});
+$('forgot').onclick = async () => {
+  const email = $('l-email').value.trim();
+  if (!mailOk(email)) return say('l-status', 'Escribe tu correo arriba y vuelve a presionar.', true);
+  await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  say('l-status', 'Si ese correo tiene cuenta, te enviamos un enlace para crear una contraseña nueva.');
+};
+client.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') show('newpass-panel'); });
+$('np-save').onclick = async () => {
+  if ($('np').value.length < 8) return say('np-status', 'Mínimo 8 caracteres.', true);
+  const { error } = await client.auth.updateUser({ password: $('np').value });
+  if (error) return say('np-status', 'No pudimos guardar: ' + error.message, true);
+  refresh();
+};
+
+async function refresh() {
+  const { data } = await client.auth.getSession();
+  const u = data.session?.user;
+  if (!u) return show('auth-panel');
+  const { data: p } = await client.from('wizz_profiles').select('*').eq('user_id', u.id).maybeSingle();
+  if (!p) { show('me-panel'); $('hello').textContent = 'Hola'; $('m-email').value = u.email || ''; return say('m-status', 'Estamos preparando tu perfil. Recarga en unos segundos.'); }
+  $('hello').textContent = 'Hola, ' + (p.first_name || 'coleccionista');
+  $('m-first').value = p.first_name; $('m-last').value = p.last_name; $('m-email').value = p.email; $('m-phone').value = p.phone;
+  $('m-address').value = p.address; $('m-city').value = p.city; $('m-fav').value = p.favorites; $('m-notify').checked = p.notify_email;
+  show('me-panel');
+}
+$('me-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const fav = $('m-fav').value.trim();
+  if ($('m-notify').checked && !fav) return say('m-status', 'Para recibir avisos, escribe al menos un favorito.', true);
+  const { data: s } = await client.auth.getSession();
+  const { error } = await client.from('wizz_profiles').update({ first_name: $('m-first').value.trim(), last_name: $('m-last').value.trim(), phone: $('m-phone').value.trim(),
+    address: $('m-address').value.trim(), city: $('m-city').value.trim(), favorites: fav, notify_email: $('m-notify').checked && fav.length > 0 }).eq('user_id', s.session.user.id);
+  say('m-status', error ? 'No pudimos guardar: ' + error.message : '✔ Cambios guardados.', !!error);
+});
+$('logout').onclick = async () => { await client.auth.signOut(); show('auth-panel'); };
+refresh();
+</script></body></html>

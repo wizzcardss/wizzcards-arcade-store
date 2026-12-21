@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050914"><title>Clientes | WizzCards</title><link rel="icon" href="favicon.ico">
+<style>
+:root{--bg:#050914;--blue:#075bff;--cyan:#25d9ff;--gold:#ffd21c;--white:#f4f7ff;--muted:#aab9d2;--line:#1e4b91;--red:#e02020}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102d65,transparent 55%),var(--bg);color:var(--white);font:16px Arial,sans-serif}
+.wrap{max-width:1200px;margin:26px auto;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:3px}.brand small{display:block;color:var(--gold);font-size:11px;margin-top:6px}a{color:var(--cyan)}
+.panel{margin-top:20px;padding:20px;background:linear-gradient(155deg,#152847,#0d172a);border:1px solid var(--line)}
+h1{font-size:22px;margin:0 0 8px}label{display:block;margin:10px 0;color:#dce8fa;font-size:14px}
+input,textarea{width:100%;margin-top:5px;padding:10px;background:#071225;color:#fff;border:1px solid var(--line);border-radius:5px;font:inherit}
+button{cursor:pointer;padding:10px 14px;background:var(--blue);color:#fff;border:1px solid var(--cyan);border-radius:4px;font:inherit;font-weight:bold}button.ghost{background:transparent}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.bar label{margin:0;flex:1;min-width:220px}.chk{display:flex;gap:8px;align-items:center;min-width:auto!important;flex:0!important;white-space:nowrap}.chk input{width:auto;margin:0}
+.hidden{display:none!important}.status{margin-top:12px;color:var(--muted)}.status.err{color:#ff8b8b}
+.list{margin-top:14px;display:grid;gap:12px}.c{background:#0c1a30;border:1px solid var(--line);padding:14px;display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:14px}
+.c b{font-size:17px}.mut{color:var(--muted);font-size:14px;line-height:1.5}.fav{color:var(--gold);font-weight:bold}.tag{display:inline-block;font-size:12px;padding:2px 7px;border-radius:3px;font-weight:bold;margin-top:4px}
+.tag.on{background:#0f4d2c;color:#7dffb7}.tag.off{background:#3a3a3a;color:#ccc}.tag.pend{background:#4d3a0f;color:#ffd77d}
+.c textarea{min-height:60px;font-size:14px}.c button{margin-top:6px;padding:6px 10px;font-size:13px}
+@media(max-width:800px){.c{grid-template-columns:1fr}}
+</style></head><body><main class="wrap">
+<div class="top"><div class="brand">WIZZCARDS<small>BASE DE CLIENTES · SOLO ADMINISTRADOR</small></div><a href="index.html">Ir a la tienda ↗</a></div>
+<section class="panel" id="login"><h1>Acceso administrador</h1>
+<form id="lf"><label>Correo<input id="le" type="email" required autocomplete="username"></label><label>Contraseña<input id="lp" type="password" required autocomplete="current-password"></label><button>ENTRAR</button></form><div class="status" id="ls"></div></section>
+<section class="panel hidden" id="main">
+<h1>Clientes registrados <span class="mut" id="count"></span></h1>
+<div class="bar"><label>Buscar por nombre, correo o favorito (ej. Messi)<input id="q" placeholder="Messi"></label><label class="chk"><input type="checkbox" id="onlyopt"> Solo los que aceptan correos</label><button id="csv" class="ghost">⬇ Descargar Excel (CSV)</button><button id="out" class="ghost">Salir</button></div>
+<div class="status" id="st"></div><div class="list" id="list"></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261223"></script>
+<script>
+const client = window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+let rows = [];
+$('lf').addEventListener('submit', async e => {
+  e.preventDefault(); $('ls').textContent = 'Entrando…';
+  const { error } = await client.auth.signInWithPassword({ email: $('le').value.trim(), password: $('lp').value });
+  if (error) { $('ls').textContent = 'Correo o contraseña incorrectos.'; return; } load();
+});
+$('out').onclick = async () => { await client.auth.signOut(); $('main').classList.add('hidden'); $('login').classList.remove('hidden'); };
+async function load() {
+  const { data: s } = await client.auth.getSession(); if (!s.session) return;
+  const { data, error } = await client.rpc('wizz_admin_customers');
+  if (error) { $('ls').textContent = 'Error: ' + error.message; return; }
+  if (!data.length && !(await client.rpc('is_wizz_admin')).data) { await client.auth.signOut(); $('ls').textContent = 'Esta cuenta no es de administrador.'; return; }
+  rows = data; $('login').classList.add('hidden'); $('main').classList.remove('hidden'); draw();
+}
+function visible() {
+  const q = norm($('q').value), opt = $('onlyopt').checked;
+  return rows.filter(r => (!opt || (r.notify_email && r.favorites)) && (!q || norm([r.first_name, r.last_name, r.email, r.favorites, r.city].join(' ')).includes(q)));
+}
+function draw() {
+  const v = visible(); $('count').textContent = '(' + v.length + ' de ' + rows.length + ')';
+  $('list').innerHTML = v.map((r, i) => `<div class="c"><div><b>${esc(r.first_name + ' ' + r.last_name)}</b><div class="mut">${esc(r.email)}<br>📞 ${esc(r.phone)}<br>${esc([r.address, r.city].filter(Boolean).join(', ') || 'Sin dirección')}<br>Registro: ${new Date(r.created_at).toLocaleDateString('es-CL')}</div></div>
+  <div><div class="mut">Favoritos</div><div class="fav">${esc(r.favorites || '—')}</div><span class="tag ${r.notify_email ? 'on' : 'off'}">${r.notify_email ? 'Acepta correos de cartas' : 'No quiere correos'}</span> ${r.confirmed ? '' : '<span class="tag pend">Correo sin confirmar</span>'}</div>
+  <div><div class="mut">Mis notas de seguimiento</div><textarea data-u="${r.user_id}" maxlength="1000">${esc(r.owner_notes)}</textarea><button data-save="${r.user_id}">Guardar nota</button></div></div>`).join('') || '<p class="mut">Sin resultados.</p>';
+}
+$('q').oninput = draw; $('onlyopt').onchange = draw;
+$('list').addEventListener('click', async e => {
+  const id = e.target.dataset.save; if (!id) return;
+  const note = document.querySelector(`textarea[data-u="${id}"]`).value;
+  const { error } = await client.rpc('wizz_admin_set_note', { p_user: id, p_note: note });
+  e.target.textContent = error ? 'Error' : '✔ Guardada'; if (!error) rows.find(r => r.user_id === id).owner_notes = note;
+});
+$('csv').onclick = () => {
+  const cols = ['first_name', 'last_name', 'email', 'phone', 'address', 'city', 'favorites', 'notify_email', 'owner_notes', 'created_at'];
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const csv = '\ufeff' + cols.join(',') + '\n' + visible().map(r => cols.map(c => q(r[c])).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'clientes-wizzcards.csv'; a.click();
+};
+load();
+</script></body></html>
