@@ -217,7 +217,7 @@ function startShowcase() {
     index = (i + n) % n;
     cards.forEach((c, k) => c.className = 'fan-card' + (k === index ? ' is-center' : k === (index + n - 1) % n ? ' is-left' : k === (index + 1) % n ? ' is-right' : ''));
     // Las imágenes se cargan solo al acercarse al centro, para no bajar todas al entrar.
-    [-1, 0, 1, 2].forEach(d => { const img = cards[(index + d + n) % n].firstChild; if (!img.src) img.src = img.dataset.src; });
+    [-2, -1, 0, 1, 2, 3].forEach(d => { const img = cards[(index + d + n) % n].firstChild; if (!img.src) img.src = img.dataset.src; });
     dots.forEach((d, k) => d.classList.toggle('on', k === index));
     if (many) $('sc-dots').querySelector('.sc-count').textContent = (index + 1) + ' / ' + n;
     $('sc-name').textContent = list[index].name;
