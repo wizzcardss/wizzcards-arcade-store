@@ -40,7 +40,7 @@ button.ghost{background:transparent}button:disabled{opacity:.5;cursor:not-allowe
     <h2>Tus favoritos ★</h2>
     <label>Jugador, equipo o selección favorita <span class="mini">(puedes escribir varios separados por coma)</span><textarea id="r-fav" maxlength="500" placeholder="Ej: Messi, Colo-Colo, Chile"></textarea></label>
     <label class="check"><input id="r-notify" type="checkbox"><span>Sí, quiero recibir un correo cuando WizzCards tenga cartas de mis favoritos. <span class="mini">Es opcional: si no marcas esta casilla no te enviaremos avisos, y puedes cambiarlo cuando quieras.</span></span></label>
-    <p><button type="submit" id="r-submit">CREAR MI CUENTA</button></p>
+    <input id="r-web" class="hidden" tabindex="-1" autocomplete="off"><p><button type="submit" id="r-submit">CREAR MI CUENTA</button></p>
     <div class="status" id="r-status"></div>
   </form>
 
@@ -54,10 +54,13 @@ button.ghost{background:transparent}button:disabled{opacity:.5;cursor:not-allowe
   </form>
 </section>
 
-<section class="panel hidden" id="newpass-panel">
-  <h1>Nueva contraseña</h1>
-  <label>Contraseña nueva <span class="mini">(mínimo 8 caracteres)</span><input id="np" type="password" minlength="8" autocomplete="new-password"></label>
-  <p><button type="button" id="np-save">GUARDAR</button></p><div class="status" id="np-status"></div>
+<section class="panel hidden" id="code-panel">
+  <h1 id="code-title">Revisa tu correo</h1>
+  <p class="muted" id="code-text">Te enviamos un código de 6 dígitos. Revisa también la carpeta de spam. Vence en 1 hora.</p>
+  <label>Código<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
+  <label id="np-wrap" class="hidden">Contraseña nueva <span class="mini">(mínimo 8 caracteres)</span><input id="np" type="password" minlength="8" autocomplete="new-password"></label>
+  <p><button type="button" id="code-ok">CONFIRMAR</button> <button type="button" class="ghost" id="code-resend">Reenviar código</button> <button type="button" class="linkbtn" id="code-back">Volver</button></p>
+  <div class="status" id="c-status"></div>
 </section>
 
 <section class="panel hidden" id="me-panel">
@@ -80,48 +83,74 @@ button.ghost{background:transparent}button:disabled{opacity:.5;cursor:not-allowe
 const client = window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
 const say = (id, msg, err) => { $(id).textContent = msg || ''; $(id).classList.toggle('err', !!err); };
-const show = p => ['auth-panel', 'newpass-panel', 'me-panel'].forEach(x => $(x).classList.toggle('hidden', x !== p));
+const show = p => ['auth-panel', 'code-panel', 'me-panel'].forEach(x => $(x).classList.toggle('hidden', x !== p));
 const mailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 function tab(reg) { $('reg-form').classList.toggle('hidden', !reg); $('log-form').classList.toggle('hidden', reg); $('tab-reg').classList.toggle('on', reg); $('tab-log').classList.toggle('on', !reg); }
 $('tab-reg').onclick = () => tab(true); $('tab-log').onclick = () => tab(false);
 if (location.hash === '#ingresar') tab(false);
 
+const FN = WIZZ_SUPABASE_URL + '/functions/v1/wizzcards-account';
+let codeEmail = '', codeMode = 'signup';
+async function callFn(body) {
+  const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', ...WIZZ_HEADERS }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'No pudimos completar la solicitud.');
+  return j;
+}
+function askCode(email, mode) {
+  codeEmail = email; codeMode = mode; $('code').value = ''; $('np').value = ''; say('c-status', '');
+  $('np-wrap').classList.toggle('hidden', mode !== 'recover');
+  $('code-title').textContent = mode === 'recover' ? 'Crea tu nueva contraseña' : 'Activa tu cuenta';
+  $('code-text').textContent = 'Te enviamos un código de 6 dígitos a ' + email + '. Revisa también la carpeta de spam. Vence en 1 hora.';
+  show('code-panel'); $('code').focus();
+}
 $('reg-form').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('r-email').value.trim().toLowerCase(), pass = $('r-pass').value;
   if (!mailOk(email)) return say('r-status', 'Escribe un correo válido.', true);
   if (pass.length < 8) return say('r-status', 'La contraseña debe tener al menos 8 caracteres.', true);
-  const fav = $('r-fav').value.trim(), notify = $('r-notify').checked && fav.length > 0;
+  const fav = $('r-fav').value.trim();
   if ($('r-notify').checked && !fav) return say('r-status', 'Para enviarte avisos, escribe al menos un jugador, equipo o selección favorita.', true);
   $('r-submit').disabled = true; say('r-status', 'Creando tu cuenta…');
-  const { data, error } = await client.auth.signUp({ email, password: pass, options: { emailRedirectTo: location.origin + location.pathname, data: {
-    first_name: $('r-first').value.trim(), last_name: $('r-last').value.trim(), phone: $('r-phone').value.trim(),
-    address: $('r-address').value.trim(), city: $('r-city').value.trim(), favorites: fav, notify_email: notify } } });
-  $('r-submit').disabled = false;
-  if (error) return say('r-status', /registered|exists/i.test(error.message) ? 'Ese correo ya tiene una cuenta. Usa "Ya tengo cuenta".' : 'No pudimos crear la cuenta: ' + error.message, true);
-  if (data.user && data.user.identities && data.user.identities.length === 0) return say('r-status', 'Ese correo ya tiene una cuenta. Usa "Ya tengo cuenta".', true);
-  if (data.session) return refresh();
-  say('r-status', '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Ábrelo (revisa también spam) y vuelve a ingresar.');
+  try {
+    await callFn({ action: 'signup', email, password: pass, website: $('r-web').value, first_name: $('r-first').value.trim(), last_name: $('r-last').value.trim(), phone: $('r-phone').value.trim(),
+      address: $('r-address').value.trim(), city: $('r-city').value.trim(), favorites: fav, notify_email: $('r-notify').checked && fav.length > 0 });
+    say('r-status', ''); askCode(email, 'signup');
+  } catch (err) { say('r-status', err.message, true); }
+  finally { $('r-submit').disabled = false; }
 });
+$('code-ok').onclick = async () => {
+  const token = $('code').value.trim();
+  if (!/^\d{6,10}$/.test(token)) return say('c-status', 'Escribe el código que te llegó por correo.', true);
+  if (codeMode === 'recover' && $('np').value.length < 8) return say('c-status', 'La contraseña nueva debe tener al menos 8 caracteres.', true);
+  $('code-ok').disabled = true; say('c-status', 'Verificando…');
+  try {
+    const { error } = await client.auth.verifyOtp({ email: codeEmail, token, type: codeMode === 'recover' ? 'recovery' : 'email' });
+    if (error) throw new Error('El código no es válido o ya venció. Pide uno nuevo.');
+    if (codeMode === 'recover') { const { error: pe } = await client.auth.updateUser({ password: $('np').value }); if (pe) throw new Error('No pudimos guardar la contraseña: ' + pe.message); }
+    say('c-status', ''); refresh();
+  } catch (err) { say('c-status', err.message, true); }
+  finally { $('code-ok').disabled = false; }
+};
+$('code-resend').onclick = async () => {
+  try { await callFn({ action: codeMode === 'recover' ? 'recover' : 'resend', email: codeEmail }); say('c-status', 'Te enviamos un código nuevo.'); }
+  catch (err) { say('c-status', err.message, true); }
+};
+$('code-back').onclick = () => show('auth-panel');
 
 $('log-form').addEventListener('submit', async e => {
   e.preventDefault(); say('l-status', 'Entrando…');
-  const { error } = await client.auth.signInWithPassword({ email: $('l-email').value.trim(), password: $('l-pass').value });
-  if (error) return say('l-status', /confirm/i.test(error.message) ? 'Primero confirma tu correo con el mensaje que te enviamos.' : 'Correo o contraseña incorrectos.', true);
+  const email = $('l-email').value.trim().toLowerCase();
+  const { error } = await client.auth.signInWithPassword({ email, password: $('l-pass').value });
+  if (error && /confirm/i.test(error.message)) { try { await callFn({ action: 'resend', email }); } catch (e) {} say('l-status', ''); return askCode(email, 'signup'); }
+  if (error) return say('l-status', 'Correo o contraseña incorrectos.', true);
   say('l-status', ''); refresh();
 });
 $('forgot').onclick = async () => {
-  const email = $('l-email').value.trim();
+  const email = $('l-email').value.trim().toLowerCase();
   if (!mailOk(email)) return say('l-status', 'Escribe tu correo arriba y vuelve a presionar.', true);
-  await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-  say('l-status', 'Si ese correo tiene cuenta, te enviamos un enlace para crear una contraseña nueva.');
-};
-client.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') show('newpass-panel'); });
-$('np-save').onclick = async () => {
-  if ($('np').value.length < 8) return say('np-status', 'Mínimo 8 caracteres.', true);
-  const { error } = await client.auth.updateUser({ password: $('np').value });
-  if (error) return say('np-status', 'No pudimos guardar: ' + error.message, true);
-  refresh();
+  try { await callFn({ action: 'recover', email }); say('l-status', ''); askCode(email, 'recover'); }
+  catch (err) { say('l-status', err.message, true); }
 };
 
 async function refresh() {
