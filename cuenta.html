@@ -32,10 +32,10 @@ button.ghost{background:transparent}button:disabled{opacity:.5;cursor:not-allowe
 
   <form id="reg-form">
     <h1>Crea tu cuenta</h1>
-    <p class="muted">Con tu cuenta compras más rápido: tus datos de envío quedan guardados. Por ahora las cuentas son solo para comprar.</p>
+    <p class="muted">Con tu cuenta compras más rápido: tus datos de envío quedan guardados y te enviamos tus cartas a esa dirección. Por ahora las cuentas son solo para comprar.</p>
     <div class="row"><label>Nombre<input id="r-first" required maxlength="80" autocomplete="given-name"></label><label>Apellido<input id="r-last" required maxlength="80" autocomplete="family-name"></label></div>
     <div class="row"><label>Correo<input id="r-email" type="email" required autocomplete="email"></label><label>Teléfono / WhatsApp<input id="r-phone" required maxlength="40" autocomplete="tel" placeholder="+56 9 ..."></label></div>
-    <div class="row"><label>Dirección de envío <span class="mini">(opcional, puedes dejarla para cuando compres)</span><input id="r-address" maxlength="250" autocomplete="street-address"></label><label>Comuna / ciudad<input id="r-city" maxlength="120" autocomplete="address-level2"></label></div>
+    <div class="row"><label>Dirección de envío <span class="mini">(calle, número y depto.)</span><input id="r-address" required maxlength="250" autocomplete="street-address"></label><label>Comuna / ciudad<input id="r-city" required maxlength="120" autocomplete="address-level2"></label></div>
     <label>Contraseña <span class="mini">(mínimo 8 caracteres)</span><input id="r-pass" type="password" required minlength="8" autocomplete="new-password"></label>
     <h2>Tus favoritos ★</h2>
     <label>Jugador, equipo o selección favorita <span class="mini">(puedes escribir varios separados por coma)</span><textarea id="r-fav" maxlength="500" placeholder="Ej: Messi, Colo-Colo, Chile"></textarea></label>
@@ -66,7 +66,7 @@ button.ghost{background:transparent}button:disabled{opacity:.5;cursor:not-allowe
   <form id="me-form">
     <div class="row"><label>Nombre<input id="m-first" required maxlength="80"></label><label>Apellido<input id="m-last" required maxlength="80"></label></div>
     <div class="row"><label>Correo<input id="m-email" disabled></label><label>Teléfono / WhatsApp<input id="m-phone" required maxlength="40"></label></div>
-    <div class="row"><label>Dirección de envío<input id="m-address" maxlength="250"></label><label>Comuna / ciudad<input id="m-city" maxlength="120"></label></div>
+    <div class="row"><label>Dirección de envío<input id="m-address" required maxlength="250"></label><label>Comuna / ciudad<input id="m-city" required maxlength="120"></label></div>
     <h2>Tus favoritos ★</h2>
     <label>Jugador, equipo o selección favorita <span class="mini">(varios separados por coma)</span><textarea id="m-fav" maxlength="500"></textarea></label>
     <label class="check"><input id="m-notify" type="checkbox"><span>Quiero recibir un correo cuando WizzCards tenga cartas de mis favoritos.</span></label>
