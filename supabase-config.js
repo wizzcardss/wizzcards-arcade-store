@@ -216,7 +216,18 @@ function wizzSession() {
     if (b.textContent !== txt) b.textContent = txt;
     if (b.classList.contains("on") !== on) b.classList.toggle("on", on);
     b.title = on ? "Quitar de favoritos" : "Agregar a favoritos";
-  });
+  }) || (favs && favTab());
+  // Pestaña "Mis favoritas" en el menú: solo aparece si el cliente inició sesión.
+  function favTab() {
+    let a = document.getElementById("fav-link");
+    if (!a) {
+      const acct = document.getElementById("acct-link"), cart = document.getElementById("cartlink");
+      if (!acct && !cart) return;
+      a = document.createElement("a"); a.id = "fav-link"; a.href = "cuenta.html#favoritos";
+      if (acct) acct.after(a); else { a.className = "cart cat"; cart.before(a); }
+    }
+    const t = "♥ Mis favoritas (" + (favs ? favs.size : 0) + ")"; if (a.textContent !== t) a.textContent = t;
+  }
   async function load() {
     const s = await wizzSession(); if (!s) return;
     try {

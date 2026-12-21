@@ -67,6 +67,8 @@ button.ghost{background:transparent}button:disabled{opacity:.5;cursor:not-allowe
 
 <section class="panel hidden" id="me-panel">
   <h1 id="hello">Hola</h1>
+  <div class="tabs"><button id="tab-datos" class="on" type="button">MIS DATOS</button><button id="tab-favs" type="button">♥ MIS FAVORITAS <span id="fav-count"></span></button></div>
+  <div id="datos-box">
   <p class="muted">Estos datos se rellenan solos cuando compras en WizzCards.</p>
   <form id="me-form">
     <div class="row"><label>Nombre<input id="m-first" required maxlength="80"></label><label>Apellido<input id="m-last" required maxlength="80"></label></div>
@@ -78,9 +80,13 @@ button.ghost{background:transparent}button:disabled{opacity:.5;cursor:not-allowe
     <p><button type="submit">GUARDAR CAMBIOS</button> <button type="button" class="ghost" id="logout">Cerrar sesión</button></p>
     <div class="status" id="m-status"></div>
   </form>
+  </div>
+  <div id="favs-box" class="hidden">
   <h2>Mis cartas favoritas ♥</h2>
   <p class="muted">Guárdalas con el ♡ de cada carta en la tienda. Guardar una favorita no la reserva: sigue a la venta hasta que alguien la compre.</p>
   <div class="favs" id="favs"></div>
+  <p><a href="index.html#catalogo">Seguir viendo cartas →</a></p>
+  </div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261224"></script>
@@ -175,6 +181,7 @@ async function loadFavs() {
   const { data, error } = await client.from('wizz_favorites').select('card_id, created_at, cards(id,player_name,team_name,variant,title,sale_price_clp,is_published,card_images(storage_path,display_order),inventory(quantity_available))').order('created_at', { ascending: false });
   if (error) { $('favs').innerHTML = '<p class="muted">No pudimos cargar tus favoritas.</p>'; return; }
   const list = (data || []).filter(f => f.cards);
+  $('fav-count').textContent = '(' + list.length + ')';
   $('favs').innerHTML = list.length ? list.map(f => {
     const c = f.cards, inv = Array.isArray(c.inventory) ? c.inventory[0] : c.inventory, stock = inv ? inv.quantity_available : 0;
     const img = (c.card_images || []).sort((a, b) => a.display_order - b.display_order).find(i => /\.webp$/i.test(i.storage_path)) || (c.card_images || [])[0];
@@ -182,6 +189,10 @@ async function loadFavs() {
     return `<div class="fv"><a href="product.html?id=${c.id}">${img ? `<img src="${esc(wizzPublicCardImage(img.storage_path))}" alt="" loading="lazy">` : ''}${esc(name)}</a>${stock > 0 && c.is_published ? `<span class="pr">${clp(c.sale_price_clp)}</span>` : '<span class="sold">Ya no está disponible</span>'}<button type="button" data-unfav="${c.id}">Quitar ♥</button></div>`;
   }).join('') : '<p class="muted">Aún no tienes cartas favoritas. Toca el ♡ en cualquier carta de la tienda.</p>';
 }
+function meTab(favsTab) { $('datos-box').classList.toggle('hidden', favsTab); $('favs-box').classList.toggle('hidden', !favsTab); $('tab-datos').classList.toggle('on', !favsTab); $('tab-favs').classList.toggle('on', favsTab); }
+$('tab-datos').onclick = () => { meTab(false); history.replaceState(null, '', '#datos'); };
+$('tab-favs').onclick = () => { meTab(true); history.replaceState(null, '', '#favoritos'); };
+if (location.hash === '#favoritos') meTab(true);
 $('favs').addEventListener('click', async e => {
   const id = e.target.dataset.unfav; if (!id) return;
   await client.from('wizz_favorites').delete().eq('card_id', id); loadFavs();
