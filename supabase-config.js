@@ -170,8 +170,7 @@ function wizzPickOptions(items, picked) {
 // Cuenta de cliente: si hay sesión guardada, rellena los datos del pedido (sin cargar supabase-js).
 async function wizzPrefillBuyer() {
   try {
-    const raw = localStorage.getItem("sb-vvrfjlsfhbivpbnweujk-auth-token"); if (!raw) return;
-    const s = JSON.parse(raw); if (!s.access_token || (s.expires_at && s.expires_at * 1000 < Date.now())) return;
+    const s = await wizzSession(); if (!s) return;
     const r = await fetch(WIZZ_SUPABASE_URL + "/rest/v1/wizz_profiles?select=first_name,last_name,phone,email,city,address&limit=1", { headers: { apikey: WIZZ_SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + s.access_token } });
     if (!r.ok) return; const p = (await r.json())[0]; if (!p) return;
     const set = (id, v) => { const el = document.getElementById(id); if (el && !el.value && v) el.value = v; };
@@ -180,3 +179,65 @@ async function wizzPrefillBuyer() {
   } catch (e) {}
 }
 document.addEventListener("DOMContentLoaded", wizzPrefillBuyer);
+
+// Sesión del cliente sin supabase-js: lee la sesión guardada por cuenta.html y la renueva si venció.
+const WIZZ_AUTH_KEY = "sb-vvrfjlsfhbivpbnweujk-auth-token";
+let wizzSessionP = null;
+function wizzSession() {
+  if (wizzSessionP) return wizzSessionP;
+  return wizzSessionP = (async () => {
+    try {
+      const raw = localStorage.getItem(WIZZ_AUTH_KEY); if (!raw) return null;
+      const s = JSON.parse(raw); if (!s.access_token) return null;
+      if (!s.expires_at || s.expires_at * 1000 > Date.now() + 60000) return s;
+      if (!s.refresh_token) return null;
+      const r = await fetch(WIZZ_SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: WIZZ_SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+      if (!r.ok) return null;
+      const n = await r.json(); if (!n.access_token) return null;
+      if (!n.expires_at) n.expires_at = Math.floor(Date.now() / 1000) + (n.expires_in || 3600);
+      localStorage.setItem(WIZZ_AUTH_KEY, JSON.stringify(n)); return n;
+    } catch (e) { return null; }
+  })();
+}
+
+// Cartas favoritas del cliente: solo se guardan en su cuenta. No reservan ni descuentan stock.
+// Varios clientes pueden tener la misma carta en favoritos.
+(function () {
+  const css = document.createElement("style");
+  css.textContent = ".product{position:relative}.wz-fav{position:absolute;top:6px;right:6px;z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid #25d9ff;background:#050914cc;color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0}" +
+    ".wz-fav.on,.wz-fav-big.on{color:#ff4d6d;border-color:#ff4d6d}.wz-fav-big{margin-top:10px;width:100%;padding:13px;background:transparent;color:#fff;border:1px solid #25d9ff;font-size:16px;font-weight:bold;cursor:pointer}" +
+    ".wz-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#101c32;color:#fff;border:1px solid #25d9ff;padding:12px 16px;z-index:9999;font:15px Arial;max-width:90vw;text-align:center}";
+  document.head.appendChild(css);
+  let favs = null;
+  const toast = (m) => { const t = document.createElement("div"); t.className = "wz-toast"; t.innerHTML = m; document.body.appendChild(t); setTimeout(() => t.remove(), 4500); };
+  const paint = () => document.querySelectorAll("[data-fav]").forEach((b) => {
+    const on = !!(favs && favs.has(b.dataset.fav));
+    const txt = b.classList.contains("wz-fav-big") ? (on ? "♥ EN TUS FAVORITOS" : "♡ AGREGAR A FAVORITOS") : (on ? "♥" : "♡");
+    if (b.textContent !== txt) b.textContent = txt;
+    if (b.classList.contains("on") !== on) b.classList.toggle("on", on);
+    b.title = on ? "Quitar de favoritos" : "Agregar a favoritos";
+  });
+  async function load() {
+    const s = await wizzSession(); if (!s) return;
+    try {
+      const r = await fetch(WIZZ_SUPABASE_URL + "/rest/v1/wizz_favorites?select=card_id", { headers: { apikey: WIZZ_SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + s.access_token } });
+      favs = r.ok ? new Set((await r.json()).map((x) => x.card_id)) : null;
+    } catch (e) { favs = null; }
+    paint();
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("[data-fav]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const s = await wizzSession();
+    if (!s) return toast('Para guardar favoritos <a href="cuenta.html#ingresar" style="color:#25d9ff">ingresa o crea tu cuenta</a>.');
+    const id = b.dataset.fav, on = !(favs && favs.has(id));
+    const h = { apikey: WIZZ_SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + s.access_token, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" };
+    const r = on ? await fetch(WIZZ_SUPABASE_URL + "/rest/v1/wizz_favorites", { method: "POST", headers: h, body: JSON.stringify({ user_id: s.user && s.user.id, card_id: id }) })
+                 : await fetch(WIZZ_SUPABASE_URL + "/rest/v1/wizz_favorites?card_id=eq." + encodeURIComponent(id), { method: "DELETE", headers: h });
+    if (!r.ok) return toast("No pudimos guardar el favorito. Intenta de nuevo.");
+    favs = favs || new Set(); on ? favs.add(id) : favs.delete(id); paint();
+    toast(on ? '♥ Guardada en tus favoritos (no se reserva). Verlos en <a href="cuenta.html" style="color:#25d9ff">Mi cuenta</a>.' : "Quitada de tus favoritos.");
+  }, true);
+  new MutationObserver(() => { if (favs) paint(); }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", load);
+})();

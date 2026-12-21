@@ -27,7 +27,7 @@ button{cursor:pointer;padding:10px 14px;background:var(--blue);color:#fff;border
 <div class="bar"><label>Buscar por nombre, correo o favorito (ej. Messi)<input id="q" placeholder="Messi"></label><label class="chk"><input type="checkbox" id="onlyopt"> Solo los que aceptan correos</label><button id="csv" class="ghost">⬇ Descargar Excel (CSV)</button><button id="out" class="ghost">Salir</button></div>
 <div class="status" id="st"></div><div class="list" id="list"></div></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261223"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261224"></script>
 <script>
 const client = window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
@@ -49,12 +49,12 @@ async function load() {
 }
 function visible() {
   const q = norm($('q').value), opt = $('onlyopt').checked;
-  return rows.filter(r => (!opt || (r.notify_email && r.favorites)) && (!q || norm([r.first_name, r.last_name, r.email, r.favorites, r.city].join(' ')).includes(q)));
+  return rows.filter(r => (!opt || (r.notify_email && r.favorites)) && (!q || norm([r.first_name, r.last_name, r.email, r.favorites, r.city, r.fav_cards].join(' ')).includes(q)));
 }
 function draw() {
   const v = visible(); $('count').textContent = '(' + v.length + ' de ' + rows.length + ')';
   $('list').innerHTML = v.map((r, i) => `<div class="c"><div><b>${esc(r.first_name + ' ' + r.last_name)}</b><div class="mut">${esc(r.email)}<br>📞 ${esc(r.phone)}<br>${esc([r.address, r.city].filter(Boolean).join(', ') || 'Sin dirección')}<br>Registro: ${new Date(r.created_at).toLocaleDateString('es-CL')}</div></div>
-  <div><div class="mut">Favoritos</div><div class="fav">${esc(r.favorites || '—')}</div><span class="tag ${r.notify_email ? 'on' : 'off'}">${r.notify_email ? 'Acepta correos de cartas' : 'No quiere correos'}</span> ${r.confirmed ? '' : '<span class="tag pend">Correo sin confirmar</span>'}</div>
+  <div><div class="mut">Favoritos</div><div class="fav">${esc(r.favorites || '—')}</div><span class="tag ${r.notify_email ? 'on' : 'off'}">${r.notify_email ? 'Acepta correos de cartas' : 'No quiere correos'}</span> ${r.confirmed ? '' : '<span class="tag pend">Correo sin confirmar</span>'}<div class="mut" style="margin-top:8px">Cartas en favoritos ♥</div><div>${esc(r.fav_cards || '—')}</div></div>
   <div><div class="mut">Mis notas de seguimiento</div><textarea data-u="${r.user_id}" maxlength="1000">${esc(r.owner_notes)}</textarea><button data-save="${r.user_id}">Guardar nota</button></div></div>`).join('') || '<p class="mut">Sin resultados.</p>';
 }
 $('q').oninput = draw; $('onlyopt').onchange = draw;
@@ -65,7 +65,7 @@ $('list').addEventListener('click', async e => {
   e.target.textContent = error ? 'Error' : '✔ Guardada'; if (!error) rows.find(r => r.user_id === id).owner_notes = note;
 });
 $('csv').onclick = () => {
-  const cols = ['first_name', 'last_name', 'email', 'phone', 'address', 'city', 'favorites', 'notify_email', 'owner_notes', 'created_at'];
+  const cols = ['first_name', 'last_name', 'email', 'phone', 'address', 'city', 'favorites', 'fav_cards', 'notify_email', 'owner_notes', 'created_at'];
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const csv = '\ufeff' + cols.join(',') + '\n' + visible().map(r => cols.map(c => q(r[c])).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'clientes-wizzcards.csv'; a.click();

@@ -22,6 +22,8 @@ button.ghost{background:transparent}button:disabled{opacity:.5;cursor:not-allowe
 .tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{flex:1;background:transparent}.tabs button.on{background:var(--blue)}
 .check{display:flex;gap:10px;align-items:flex-start;background:#0b2342;padding:12px;border:1px solid var(--line);border-radius:5px;line-height:1.4}.check input{width:auto;margin:3px 0 0}
 .mini{font-size:13px;color:var(--muted)}
+.favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}.fv{background:#0c1a30;border:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.fv img{width:100%;aspect-ratio:5/7;object-fit:contain;background:#071225}.fv a{color:#fff;text-decoration:none;font-weight:bold}.fv .pr{color:var(--gold);font-weight:bold}.fv .sold{color:#ff8b8b;font-weight:bold}.fv button{padding:6px;font-size:13px;background:transparent}
 @media(max-width:640px){.row{grid-template-columns:1fr}.panel{padding:16px}}
 </style></head>
 <body><main class="wrap">
@@ -76,9 +78,12 @@ button.ghost{background:transparent}button:disabled{opacity:.5;cursor:not-allowe
     <p><button type="submit">GUARDAR CAMBIOS</button> <button type="button" class="ghost" id="logout">Cerrar sesión</button></p>
     <div class="status" id="m-status"></div>
   </form>
+  <h2>Mis cartas favoritas ♥</h2>
+  <p class="muted">Guárdalas con el ♡ de cada carta en la tienda. Guardar una favorita no la reserva: sigue a la venta hasta que alguien la compre.</p>
+  <div class="favs" id="favs"></div>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261223"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261224"></script>
 <script>
 const client = window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
@@ -157,13 +162,30 @@ async function refresh() {
   const { data } = await client.auth.getSession();
   const u = data.session?.user;
   if (!u) return show('auth-panel');
-  const { data: p } = await client.from('wizz_profiles').select('*').eq('user_id', u.id).maybeSingle();
+  const { data: p } = await client.from('wizz_profiles').select('user_id,email,first_name,last_name,phone,address,city,favorites,notify_email').eq('user_id', u.id).maybeSingle();
   if (!p) { show('me-panel'); $('hello').textContent = 'Hola'; $('m-email').value = u.email || ''; return say('m-status', 'Estamos preparando tu perfil. Recarga en unos segundos.'); }
   $('hello').textContent = 'Hola, ' + (p.first_name || 'coleccionista');
   $('m-first').value = p.first_name; $('m-last').value = p.last_name; $('m-email').value = p.email; $('m-phone').value = p.phone;
   $('m-address').value = p.address; $('m-city').value = p.city; $('m-fav').value = p.favorites; $('m-notify').checked = p.notify_email;
-  show('me-panel');
+  show('me-panel'); loadFavs();
 }
+const clp = n => new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n || 0);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function loadFavs() {
+  const { data, error } = await client.from('wizz_favorites').select('card_id, created_at, cards(id,player_name,team_name,variant,title,sale_price_clp,is_published,card_images(storage_path,display_order),inventory(quantity_available))').order('created_at', { ascending: false });
+  if (error) { $('favs').innerHTML = '<p class="muted">No pudimos cargar tus favoritas.</p>'; return; }
+  const list = (data || []).filter(f => f.cards);
+  $('favs').innerHTML = list.length ? list.map(f => {
+    const c = f.cards, inv = Array.isArray(c.inventory) ? c.inventory[0] : c.inventory, stock = inv ? inv.quantity_available : 0;
+    const img = (c.card_images || []).sort((a, b) => a.display_order - b.display_order).find(i => /\.webp$/i.test(i.storage_path)) || (c.card_images || [])[0];
+    const name = [c.player_name || c.title, c.team_name, c.variant].filter(Boolean).join(' · ');
+    return `<div class="fv"><a href="product.html?id=${c.id}">${img ? `<img src="${esc(wizzPublicCardImage(img.storage_path))}" alt="" loading="lazy">` : ''}${esc(name)}</a>${stock > 0 && c.is_published ? `<span class="pr">${clp(c.sale_price_clp)}</span>` : '<span class="sold">Ya no está disponible</span>'}<button type="button" data-unfav="${c.id}">Quitar ♥</button></div>`;
+  }).join('') : '<p class="muted">Aún no tienes cartas favoritas. Toca el ♡ en cualquier carta de la tienda.</p>';
+}
+$('favs').addEventListener('click', async e => {
+  const id = e.target.dataset.unfav; if (!id) return;
+  await client.from('wizz_favorites').delete().eq('card_id', id); loadFavs();
+});
 $('me-form').addEventListener('submit', async e => {
   e.preventDefault();
   const fav = $('m-fav').value.trim();
