@@ -7,6 +7,7 @@ Tienda estática de WizzCards (https://wizzcards.cl): pantalla de bienvenida, ca
 - `menu.js` / `menu.css`: menú (con "Categorías" por deporte y marca), abanico de estrellas y leyendas de la portada, filtros, "ver más", botón de WhatsApp y estilos de videos.
 - `videos.js`: carrusel de videos del canal de YouTube.
 - `product.html`: ficha de una carta (`product.html?id=...`).
+- `calificaciones.html`: calificaciones de clientes (1 a 5 estrellas y comentario; se escriben con la cuenta de cliente y el administrador puede ocultarlas).
 - `admin.html`: subida de fotos de cartas (requiere iniciar sesión).
 - `supabase-config.js`: conexión pública a Supabase (solo la llave publicable).
 - `catalog.json`: catálogo de respaldo si Supabase no responde.

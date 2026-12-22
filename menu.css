@@ -4,7 +4,8 @@ html{scroll-padding-top:80px}
 .menu{display:flex;gap:6px;margin-left:auto}
 .menu a{color:#c6d7ef;text-decoration:none;font-weight:700;padding:8px 11px;border:1px solid transparent}
 .burger{display:none;background:var(--panel);color:#fff;border:1px solid var(--cyan);font-size:22px;line-height:1;padding:8px 12px}
-@media(max-width:900px){
+@media(min-width:1101px) and (max-width:1599px){.nav{gap:8px;padding-inline:20px}.menu{gap:2px}}
+@media(max-width:1100px){
   .burger{display:block;position:relative;z-index:8}
   .brand{margin-right:auto}
   .menu{position:fixed;top:0;left:0;height:100dvh;width:min(290px,82vw);flex-direction:column;background:#0d182b;border-right:1px solid var(--cyan);padding:76px 16px;transform:translateX(-110%);visibility:hidden;transition:.22s;z-index:7}
@@ -105,6 +106,7 @@ html{scroll-padding-top:80px}
 /* Menú desplegable de categorías por deporte */
 .dd{position:relative}
 .dd-btn{white-space:nowrap;background:none;border:1px solid transparent;color:#c6d7ef;font-weight:700;padding:8px 11px}
+@media(min-width:1101px) and (max-width:1599px){.menu>a,.dd-btn{padding:8px 7px;font-size:16px}}
 .dd-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:240px;max-height:70vh;overflow:auto;background:#0d182b;border:1px solid var(--cyan);box-shadow:6px 6px #031b40;padding:6px;z-index:9}
 .dd.open .dd-menu{display:block}
 .dd-menu a{display:flex;justify-content:space-between;gap:12px}
@@ -117,7 +119,7 @@ html{scroll-padding-top:80px}
 .dd-subs[hidden]{display:none}
 .menu .dd-sub{padding-left:26px;font-weight:600;font-size:16px}
 .dd-menu>*+*{margin-top:2px;border-top:1px solid var(--line)}
-@media(max-width:900px){
+@media(max-width:1100px){
   .dd-btn{width:100%;text-align:left;padding:14px 12px;font-size:20px;border-bottom:1px solid var(--line)}
   .dd-menu{position:static;min-width:0;max-height:none;box-shadow:none;border:0;border-bottom:1px solid var(--line);padding:0 0 6px}
   .menu .dd-menu a,.dd-toggle{font-size:18px;padding:11px 12px;border-bottom:0}
@@ -137,7 +139,7 @@ html{scroll-padding-top:80px}
 .menu{align-items:center}
 /* Una sola flecha a la vez: la del mouse o la del menú abierto manda sobre la sección marcada */
 .menu:hover>a.is-on:not(:hover)::before,.menu:hover .dd.is-on:not(:hover):not(.open) .dd-btn::before,.menu:has(.dd.open)>a.is-on::before{display:none}
-@media(max-width:900px){
+@media(max-width:1100px){
   .menu>a,.dd-btn{padding-left:32px}
   .menu>a:hover::before,.menu>a:focus-visible::before,.menu>a.is-on::before,.dd-btn:hover::before,.dd-btn:focus-visible::before,.dd.open .dd-btn::before,.dd.is-on .dd-btn::before{left:8px}
   .menu .dd-menu a,.dd-toggle{padding-left:32px}
