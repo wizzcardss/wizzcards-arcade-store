@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<script>/* En github.io se redirige a wizzcards.cl, salvo la vista previa (?preview) para revisar cambios antes de publicarlos. */if(location.hostname==="wizzcardss.github.io"){let preview=false;try{if(/[?&]preview\b/.test(location.search))sessionStorage.setItem("wizzPreview","1");preview=sessionStorage.getItem("wizzPreview")==="1"}catch(e){}if(!preview)location.replace("https://wizzcards.cl"+location.pathname.replace(/^\/wizzcards-arcade-store/,"")+location.search+location.hash)}</script>
+<script>/* Vista previa de las subastas: en wizzcards.cl todavía no se muestra. */if(/(^|\.)wizzcards\.cl$/.test(location.hostname))location.replace("index.html")</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#050914"><title>Subastas de 24 horas | WizzCards</title>
+<link rel="icon" href="favicon.ico">
+<style>
+:root{--bg:#050914;--blue:#075bff;--cyan:#25d9ff;--gold:#ffd21c;--white:#f4f7ff;--muted:#aab9d2;--line:#1e4b91;--red:#e02020;--green:#37d67a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102d65,transparent 55%),var(--bg);color:var(--white);font:17px Arial,sans-serif}
+.wrap{max-width:1000px;margin:24px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:3px;color:#fff;text-decoration:none}.brand small{display:block;color:var(--gold);font-size:11px;margin-top:6px;letter-spacing:1px}
+a{color:var(--cyan)}h1{font-size:28px;margin:24px 0 6px}h2{font-size:18px;color:var(--cyan);margin:0 0 10px}.muted{color:var(--muted);line-height:1.5;font-size:15px;margin:0}
+[hidden]{display:none!important}
+button{cursor:pointer;padding:12px 16px;background:var(--blue);color:#fff;border:1px solid var(--cyan);border-radius:4px;font:inherit;font-weight:bold}
+button.ghost{background:transparent;border-color:var(--line)}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.demo{margin-top:18px;padding:14px 16px;border:2px dashed var(--gold);border-radius:6px;background:#1b1a10}.demo b{color:var(--gold)}
+.demo div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo button{padding:9px 12px;font-size:15px}.demo button[aria-pressed=true]{background:var(--gold);color:#111;border-color:var(--gold)}
+.panel{margin-top:20px;padding:20px;background:linear-gradient(155deg,#152847,#0d172a);border:1px solid var(--line)}
+.auction{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:26px;border-width:3px}.auction.ended{border-color:var(--red);box-shadow:0 0 26px #e0202055}
+.photo{position:relative;overflow:hidden;display:grid;place-items:center;align-self:start;padding:14px;background:radial-gradient(circle,#28558e,#101a30 70%)}.photo img{display:block;width:100%;max-height:480px;object-fit:contain}
+.ended .photo img{filter:brightness(.55)}
+.band{position:absolute;top:50%;left:-15%;width:130%;padding:13px 0;transform:translateY(-50%) rotate(-18deg);text-align:center;font-size:25px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,#8f0808,var(--red),#8f0808);border-block:2px solid var(--gold);text-shadow:2px 2px #300}
+.info h2{font-size:23px;color:#fff;line-height:1.25}.clock{margin:18px 0;padding:14px;text-align:center;background:#071225;border:1px solid var(--line)}
+.clock span{display:block;color:var(--muted);font-size:14px}.clock b{display:block;margin-top:4px;font-size:40px;font-variant-numeric:tabular-nums;letter-spacing:2px;color:var(--cyan)}.clock.hurry{border-color:var(--red)}.clock.hurry b{color:#ff6b6b}
+.price{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.price b{font-size:34px;color:var(--gold)}
+.notice{margin:14px 0 0;padding:11px 13px;border-left:4px solid var(--cyan);background:#0b2342;line-height:1.45}.notice.good{border-color:var(--green)}.notice.bad{border-color:var(--red);background:#2a0d14}
+form{margin-top:16px}label{display:block;font-size:15px;color:#dce8fa}.bid{display:flex;gap:10px;margin:7px 0}.bid input{flex:1;min-width:0;padding:12px;background:#071225;color:#fff;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:19px}
+.won{margin-top:16px;font-size:21px;line-height:1.4}.won strong{color:var(--gold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}ol{margin:0;padding:0;list-style:none}.history li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.history li:first-child{border-top:0;color:var(--gold);font-weight:bold}
+.mail{background:#fff;color:#1a2233;border-radius:6px;padding:16px;line-height:1.5}.mail small{display:block;color:#5b6780;padding-bottom:9px;margin-bottom:11px;border-bottom:1px solid #dde3ee}.mail b{display:block}.mail p{margin:8px 0 0}.mail i{display:inline-block;margin-top:12px;padding:10px 14px;border-radius:4px;background:#075bff;color:#fff;font-style:normal;font-weight:bold}
+.rules{padding-left:20px;list-style:decimal;line-height:1.6}
+@media(max-width:760px){.auction,.two{grid-template-columns:minmax(0,1fr)}.photo img{max-height:340px}.panel{padding:16px}.clock b{font-size:35px}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><a class="brand" href="index.html">WIZZCARDS<small>SUBASTAS DE 24 HORAS</small></a><a href="index.html#catalogo">← Volver a la tienda</a></div>
+
+<section class="demo"><b>VISTA PREVIA.</b> La subasta, los nombres y los precios son de ejemplo. Nada se guarda, se cobra ni se envía. Toca cada momento para ver cómo se vería:
+<div id="moments"><button type="button" class="ghost" data-moment="live">En curso</button><button type="button" class="ghost" data-moment="last">Último minuto</button><button type="button" class="ghost" data-moment="won">Adjudicada</button><button type="button" class="ghost" data-moment="expired">Caducada</button></div></section>
+
+<h1>Subastas de 24 horas</h1><p class="muted">Una carta, un día. Cuando el reloj llega a cero, se la lleva la oferta más alta.</p>
+
+<section class="panel auction" id="auction">
+  <div class="photo"><img id="photo" alt="Lionel Messi, Topps Now The End of an Era"><div class="band" id="band" hidden></div></div>
+  <div class="info">
+    <h2>Lionel Messi — Topps Now The End of an Era</h2><p class="muted">Argentina · Topps Now</p>
+    <div class="clock" id="clock"><span id="clock-label"></span><b id="time"></b></div>
+    <div class="price"><span id="price-label"></span><b id="price"></b></div>
+    <div id="open">
+      <div class="notice" id="notice" role="status"></div>
+      <form id="form" novalidate><label for="amount">Tu oferta</label><div class="bid"><input id="amount" inputmode="numeric" autocomplete="off"><button type="submit">OFERTAR</button></div><p class="muted" id="minimum"></p></form>
+      <button type="button" class="ghost" id="rival" style="margin-top:14px">Ejemplo: que otra persona oferte</button>
+    </div>
+    <div class="won" id="result" hidden></div>
+  </div>
+</section>
+
+<div class="two">
+  <section class="panel"><h2>Ofertas</h2><ol class="history" id="history"></ol></section>
+  <section class="panel"><h2>Correo que se enviaría</h2><div id="mail"></div></section>
+</div>
+<section class="panel"><h2>Cómo funciona</h2><ol class="rules"><li>Para ofertar necesitas una cuenta en WizzCards.</li><li>Cada oferta debe subir al menos $500.</li><li>Si alguien oferta en los últimos 2 minutos, el reloj vuelve a 2 minutos.</li><li>El ganador recibe un correo con su enlace para pagar y tiene 24 horas.</li><li>Si no paga, la carta se ofrece a la segunda oferta más alta.</li><li>Con el pago verificado, coordinamos el envío por Starken o Bluexpress. El envío se paga aparte.</li></ol></section>
+</main>
+<script src="supabase-config.js?v=20261225"></script>
+<script>
+// Ejemplo sin conexión: todo vive en esta página y se reinicia al recargar.
+const $ = id => document.getElementById(id);
+const START = 10000, STEP = 500, EXTRA = 2 * 60e3, HOUR = 3600e3;
+const CARD = 'Messi Topps Now The End of an Era';
+const clp = n => '$' + n.toLocaleString('es-CL', { useGrouping: 'always' });
+const EXAMPLE_BIDS = [{ who: 'Camila R.', amount: 13000, ago: '12 min' }, { who: 'Diego M.', amount: 11500, ago: '1 h' }, { who: 'Camila R.', amount: 10000, ago: '3 h' }];
+let bids, endsAt, ended, notice;
+
+$('photo').src = wizzPublicCardImage('ac4004c9-570a-46d7-8745-d85e124611cc/front.webp');
+const minimum = () => bids.length ? bids[0].amount + STEP : START;
+
+function show(moment) {
+  bids = moment === 'expired' ? [] : EXAMPLE_BIDS.map(b => ({ ...b }));
+  ended = moment === 'won' || moment === 'expired';
+  endsAt = Date.now() + (moment === 'last' ? 60e3 : 5 * HOUR + 32 * 60e3);
+  notice = ['', 'Haz una oferta de prueba para ver qué pasa.'];
+  document.querySelectorAll('[data-moment]').forEach(b => b.setAttribute('aria-pressed', b.dataset.moment === moment));
+  render();
+}
+function addBid(who, amount) {
+  bids.unshift({ who, amount, ago: 'ahora' });
+  const extended = endsAt - Date.now() < EXTRA;
+  if (extended) endsAt = Date.now() + EXTRA;
+  const extra = extended ? ' Como quedaba poco, el reloj volvió a 2 minutos.' : '';
+  notice = who === 'Tú' ? ['good', '✔ Vas ganando con ' + clp(amount) + '.' + extra]
+    : bids.some(b => b.who === 'Tú') ? ['bad', 'Superaron tu oferta. Ahora va en ' + clp(amount) + '.' + extra]
+    : ['', who + ' ofreció ' + clp(amount) + '.' + extra];
+  render();
+}
+function mail(to, subject, body, button) {
+  return '<div class="mail"><small>Para: ' + to + '</small><b>' + subject + '</b><p>' + body + '</p>' + (button ? '<i>' + button + '</i>' : '') + '</div>';
+}
+function mailHtml() {
+  const top = bids[0];
+  if (ended && !top) return mail('WizzCards', 'Tu subasta terminó sin ofertas', 'Nadie ofertó por ' + CARD + '. Puedes volver a subastarla o dejarla a precio fijo.');
+  if (ended) return mail(top.who === 'Tú' ? 'ti, el ganador' : top.who + ' (ganador)', '¡Ganaste la subasta!', CARD + ' es tuya por ' + clp(top.amount) + '. Tienes 24 horas para pagar. Cuando se verifique el pago, coordinamos el envío.', 'Pagar con Mercado Pago');
+  const beaten = bids.find(b => b.who !== top.who);
+  if (!beaten) return '<p class="muted">Todavía no hay a quién avisar.</p>';
+  return mail(beaten.who === 'Tú' ? 'ti' : beaten.who, 'Superaron tu oferta', CARD + ' ahora va en ' + clp(top.amount) + '. Todavía puedes recuperarla.', 'Volver a ofertar');
+}
+function render() {
+  const top = bids[0];
+  $('auction').classList.toggle('ended', ended);
+  $('band').hidden = !ended; $('band').textContent = top ? 'ADJUDICADA' : 'CADUCADA';
+  $('open').hidden = ended; $('result').hidden = !ended;
+  $('price-label').textContent = ended && top ? 'Precio final' : top ? 'Oferta más alta' : 'Precio inicial';
+  $('price').textContent = clp(top ? top.amount : START);
+  $('notice').className = 'notice ' + notice[0]; $('notice').textContent = notice[1];
+  $('minimum').textContent = 'Mínimo ' + clp(minimum()) + '.'; $('amount').value = minimum().toLocaleString('es-CL', { useGrouping: 'always' });
+  $('result').innerHTML = top ? 'Adjudicada a <strong>' + (top.who === 'Tú' ? 'ti' : top.who) + '</strong><p class="muted">Esperando el pago del ganador (24 horas).</p>' : 'Terminó sin ofertas.';
+  $('history').innerHTML = bids.map(b => '<li><span>' + b.who + ' · ' + b.ago + '</span><span>' + clp(b.amount) + '</span></li>').join('') || '<li>Sin ofertas</li>';
+  $('mail').innerHTML = mailHtml();
+  tick();
+}
+function tick() {
+  const left = Math.max(0, endsAt - Date.now());
+  if (!ended && !left) { ended = true; return render(); }
+  const s = ended ? 0 : Math.ceil(left / 1000);
+  $('clock-label').textContent = ended ? 'Subasta terminada' : 'Termina en';
+  $('time').textContent = [s / 3600, s / 60 % 60, s % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
+  $('clock').classList.toggle('hurry', ended || left < EXTRA);
+}
+$('moments').onclick = e => { const b = e.target.closest('[data-moment]'); if (b) show(b.dataset.moment); };
+$('rival').onclick = () => addBid('Diego M.', minimum());
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const amount = Number($('amount').value.replace(/\D/g, ''));
+  if (amount >= minimum()) return addBid('Tú', amount);
+  notice = ['bad', 'Tu oferta tiene que ser de ' + clp(minimum()) + ' o más.']; render();
+};
+show('live'); setInterval(tick, 250);
+</script></body></html>

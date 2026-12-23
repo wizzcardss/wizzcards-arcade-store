@@ -39,6 +39,8 @@ const specialText = p => [p.variant, p.serial && '/' + p.serial].join(' ').toLow
 const specialKinds = p => SPECIALS.filter(([, , re]) => re.test(specialText(p))).map(([k]) => k);
 
 // ---- Menú ----
+// Subastas: pestaña en revisión, solo aparece en la vista previa de github.io.
+if (location.hostname === 'wizzcardss.github.io') $('acct-link').insertAdjacentHTML('beforebegin', '<a href="subastas.html">Subastas</a>');
 // La flecha pixel queda marcando la sección elegida (Inicio al entrar, o Cartas vendidas con #vendidas).
 function markMenu(el) {
   document.querySelectorAll('.menu>a.is-on, .dd.is-on').forEach(x => x.classList.remove('is-on'));
