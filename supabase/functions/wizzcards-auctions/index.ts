@@ -12,7 +12,7 @@ const PAGES: Record<string, string> = {
   "https://www.wizzcards.cl": "https://wizzcards.cl/subastas.html",
   "https://wizzcardss.github.io": "https://wizzcardss.github.io/wizzcards-arcade-store/subastas.html?preview",
 };
-const PAGE = PAGES[Deno.env.get("AUCTIONS_SITE") || "https://wizzcardss.github.io"];
+const PAGE = PAGES[Deno.env.get("AUCTIONS_SITE") || "https://wizzcards.cl"];
 const STORE = "Wizzcardss@gmail.com";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const cors = (origin: string | null) => ({
@@ -34,15 +34,15 @@ function compose(m: any): Mail | null {
   const contact = `Contacto: ${m.winner_email || "sin correo"} · ${m.winner_phone || "sin teléfono"}`;
   switch (m.kind) {
     case "outbid": return { subject: `Superaron tu oferta: ${m.title}`, lines: [`La oferta más alta por ${m.title} ahora es de ${clp(m.amount)}.`, `La subasta termina el ${when(m.ends_at)}. Todavía puedes recuperarla.`], button: "Volver a ofertar" };
-    case "won": return { subject: `¡Ganaste la subasta! ${m.title}`, lines: [`${m.title} es tuya por ${clp(m.amount)}.`, `Tienes hasta el ${when(m.pay_due_at)} para pagar.`, pay, `Con el pago verificado coordinamos el envío, que se paga aparte. Si no pagas a tiempo recibes un strike; con 3 strikes ya no puedes participar en subastas.`], button: "Pagar mi carta" };
-    case "second": return { subject: `La carta puede ser tuya: ${m.title}`, lines: [`La persona que ganó la subasta no pagó, y tu oferta de ${clp(m.amount)} fue la siguiente.`, `Si la quieres, tienes hasta el ${when(m.pay_due_at)} para pagarla. Si no la quieres, no tienes que hacer nada y no recibes ningún strike.`, pay], button: "Pagar mi carta" };
-    case "strike": return { subject: `Subasta sin pagar: strike ${m.strikes} de 3`, lines: [`No recibimos tu pago de ${clp(m.amount)} por ${m.title}, así que la perdiste y tienes un strike.`, m.strikes >= 3 ? "Con 3 strikes ya no puedes participar en las subastas de WizzCards." : `Llevas ${m.strikes} de 3. Al tercero ya no podrás participar en subastas.`, "Si crees que es un error, responde este correo."] };
+    case "won": return { subject: `¡Ganaste la subasta! ${m.title}`, lines: [`Ganaste ${m.title} por ${clp(m.amount)}.`, `Tienes hasta el ${when(m.pay_due_at)} para pagar.`, pay, `Con el pago verificado coordinamos el envío, que se paga aparte. Si no pagas a tiempo recibes un strike; con 3 strikes ya no puedes participar en subastas.`], button: "Pagar ahora" };
+    case "second": return { subject: `Puede ser tuya: ${m.title}`, lines: [`La persona que ganó la subasta no pagó, y tu oferta de ${clp(m.amount)} fue la siguiente.`, `Si quieres comprar, tienes hasta el ${when(m.pay_due_at)} para pagar. Si no, no tienes que hacer nada y no recibes ningún strike.`, pay], button: "Pagar ahora" };
+    case "strike": return { subject: `Subasta sin pagar: strike ${m.strikes} de 3`, lines: [`No recibimos tu pago de ${clp(m.amount)} por ${m.title}, así que perdiste la compra y tienes un strike.`, m.strikes >= 3 ? "Con 3 strikes ya no puedes participar en las subastas de WizzCards." : `Llevas ${m.strikes} de 3. Al tercero ya no podrás participar en subastas.`, "Si crees que es un error, responde este correo."] };
     case "paid": return { subject: `¡Pago recibido! ${m.title}`, lines: [`Recibimos tu transferencia de ${clp(m.amount)} por ${m.title}.`, "Te contactaremos para coordinar el envío por Starken o Bluexpress, o la entrega."] };
     case "store_won": return { subject: `Subasta adjudicada: ${m.title}`, lines: [`${m.winner_name} ganó con ${clp(m.amount)}.`, contact, "Tiene 24 horas para pagar. Ya le enviamos el correo con el enlace."] };
-    case "store_none": return { subject: `Subasta caducada: ${m.title}`, lines: ["Terminó sin ofertas. La carta volvió al catálogo."] };
+    case "store_none": return { subject: `Subasta caducada: ${m.title}`, lines: ["Terminó sin ofertas. Lo que estaba en subasta volvió a la venta en el catálogo."] };
     case "store_transfer": return { subject: `Revisa una transferencia: ${m.title}`, lines: [`${m.winner_name} avisó que transfirió ${clp(m.amount)}.`, contact, "Revisa tu cuenta y confirma en la administración de subastas si llegó o no."] };
-    case "store_second": return { subject: `Pasó a la segunda oferta: ${m.title}`, lines: [`El ganador no pagó y recibió un strike. La carta se ofreció a la segunda persona por ${clp(m.amount)}, con 24 horas para pagar.`] };
-    case "store_unsold": return { subject: `Subasta sin vender: ${m.title}`, lines: ["Nadie pagó dentro del plazo. La carta volvió al catálogo."] };
+    case "store_second": return { subject: `Pasó a la segunda oferta: ${m.title}`, lines: [`El ganador no pagó y recibió un strike. Se ofreció a la segunda persona por ${clp(m.amount)}, con 24 horas para pagar.`] };
+    case "store_unsold": return { subject: `Subasta sin vender: ${m.title}`, lines: ["Nadie pagó dentro del plazo. Lo que estaba en subasta volvió a la venta en el catálogo."] };
   }
   return null;
 }

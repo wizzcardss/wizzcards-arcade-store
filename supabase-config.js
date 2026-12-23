@@ -72,20 +72,15 @@ async function loadWizzCatalog(onlyId) {
   }
 }
 
-// Ejemplo de subastas para mostrar (?ejemplo, solo en la vista previa de github.io). Los datos están en subastas-ejemplo.js.
-const WIZZ_DEMO = location.hostname === "wizzcardss.github.io" && /[?&]ejemplo\b/.test(location.search);
-const WIZZ_DEMO_MESSI = [["417bdfb9-3459-4e25-9ac6-ecebc41b832e", "Lionel Messi — Total Kings 2009-10"], ["55bb4963-e1c7-45b8-b45c-aeabb920bff1", "Lionel Messi — Total Kings 2012"], ["6b33f77e-3206-43af-a8b7-d454291040bf", "Lionel Messi — Total Kings 2018-19"]];
-
 // Cartas que están en una subasta: { idCarta: idSubasta }. Se ven en el catálogo, pero solo se consiguen en la subasta.
 async function loadWizzAuctioned() {
-  if (WIZZ_DEMO) return Object.fromEntries(WIZZ_DEMO_MESSI.map(([id]) => [id, "messi"]));
   try {
     const response = await fetch(WIZZ_SUPABASE_URL + "/rest/v1/rpc/wizz_auctioned_cards", { headers: WIZZ_HEADERS, cache: "no-store" });
     if (!response.ok) return {};
     return Object.fromEntries((await response.json()).map(row => [row.card_id, row.auction_id]));
   } catch (error) { return {}; }
 }
-const wizzCardUrl = p => p.auction ? "subastas.html" + (WIZZ_DEMO ? "?preview&ejemplo" : "") + "#a-" + p.auction : "product.html?id=" + encodeURIComponent(p.id);
+const wizzCardUrl = p => p.auction ? "subastas.html#a-" + p.auction : "product.html?id=" + encodeURIComponent(p.id);
 
 // Catálogo de respaldo (catalog.json) por si Supabase no responde o no hay cartas publicadas.
 async function loadBackupCatalog(errorIfMissing) {

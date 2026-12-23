@@ -2,10 +2,9 @@
 <html lang="es">
 <head>
 <script>/* En github.io se redirige a wizzcards.cl, salvo la vista previa (?preview) para revisar cambios antes de publicarlos. */if(location.hostname==="wizzcardss.github.io"){let preview=false;try{if(/[?&]preview\b/.test(location.search))sessionStorage.setItem("wizzPreview","1");preview=sessionStorage.getItem("wizzPreview")==="1"}catch(e){}if(!preview)location.replace("https://wizzcards.cl"+location.pathname.replace(/^\/wizzcards-arcade-store/,"")+location.search+location.hash)}</script>
-<script>/* Subastas en revisión: en wizzcards.cl todavía no se muestran. */if(/(^|\.)wizzcards\.cl$/.test(location.hostname))location.replace("index.html")</script>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Subastas de 24 horas de cartas coleccionables en WizzCards. Oferta desde tu cuenta y paga por transferencia o con tarjeta. Envíos a todo Chile.">
 <meta name="theme-color" content="#050914"><title>Subastas de 24 horas | WizzCards</title>
-<link rel="icon" href="favicon.ico">
+<link rel="canonical" href="https://wizzcards.cl/subastas.html"><link rel="icon" href="favicon.ico">
 <style>
 :root{--bg:#050914;--blue:#075bff;--cyan:#25d9ff;--gold:#ffd21c;--white:#f4f7ff;--muted:#aab9d2;--line:#1e4b91;--red:#e02020;--green:#37d67a}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102d65,transparent 55%),var(--bg);color:var(--white);font:17px Arial,sans-serif}
@@ -15,7 +14,6 @@ a{color:var(--cyan)}h1{font-size:28px;margin:24px 0 6px}h2{font-size:18px;color:
 [hidden]{display:none!important}
 button{cursor:pointer;padding:12px 16px;background:var(--blue);color:#fff;border:1px solid var(--cyan);border-radius:4px;font:inherit;font-weight:bold}
 button.ghost{background:transparent;border-color:var(--line)}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.demo{margin-top:18px;padding:14px 16px;border:2px dashed var(--gold);border-radius:6px;background:#1b1a10;line-height:1.45}.demo b{color:var(--gold)}.demo div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.demo button{padding:9px 12px;font-size:15px}
 .panel{margin-top:20px;padding:20px;background:linear-gradient(155deg,#152847,#0d172a);border:1px solid var(--line)}
 .auction{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:26px;border-width:3px}.auction.ended{border-color:var(--red);box-shadow:0 0 26px #e0202055}
 .photo{position:relative;overflow:hidden;display:grid;place-items:center;align-self:start;min-height:200px;padding:14px;background:radial-gradient(circle,#28558e,#101a30 70%)}.photo img{display:block;width:100%;max-height:480px;object-fit:contain}
@@ -44,12 +42,12 @@ button:disabled{opacity:.5;cursor:not-allowed}a.button{display:block;text-align:
 <li>Si alguien oferta en los últimos 2 minutos, el reloj vuelve a 2 minutos.</li>
 <li>Si te superan o si ganas, te avisamos por correo.</li>
 <li>El ganador tiene 24 horas para pagar por transferencia, sin recargo, o con tarjeta de débito o crédito<span id="fee"></span>. No se acepta efectivo.</li>
-<li>Si el ganador no paga, recibe un strike y la carta se ofrece a la segunda persona. Con 3 strikes ya no puede participar en subastas.</li>
+<li>Si el ganador no paga, recibe un strike y la subasta pasa a la segunda oferta más alta. Con 3 strikes ya no puede participar en subastas.</li>
 <li>Con el pago verificado coordinamos el envío por Starken o Bluexpress. El envío se paga aparte.</li></ol></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261227"></script><script src="subastas-ejemplo.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261228"></script>
 <script>
-const client = WIZZ_DEMO ? wizzDemoClient() : window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
+const client = window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clp = n => '$' + Number(n).toLocaleString('es-CL', { useGrouping: 'always' });
@@ -88,7 +86,7 @@ function draw() {
     let el = $('a-' + a.id);
     if (!el) {
       el = document.createElement('section'); el.id = 'a-' + a.id; el.className = 'panel auction'; el.dataset.id = a.id; el.innerHTML = SKELETON;
-      photos(el, a.cards || [a]);
+      photos(el, a.cards);
       el.querySelector('h2').textContent = a.title; el.querySelector('[data-p=subtitle]').textContent = a.subtitle;
     }
     if ($('list').children[i] !== el) $('list').insertBefore(el, $('list').children[i] || null);
@@ -185,7 +183,6 @@ $('list').addEventListener('click', async e => {
     if (error) note(el, 'bad', failed(error));
     return;
   }
-  if (WIZZ_DEMO) return note(el, 'good', 'Aquí se abriría Mercado Pago para pagar con tarjeta.');
   b.disabled = true; note(el, '', 'Abriendo Mercado Pago…');
   try {
     const { data } = await client.auth.getSession();

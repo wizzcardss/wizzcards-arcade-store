@@ -13,6 +13,7 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 echo '  <url><loc>' . $base . '</loc><changefreq>daily</changefreq><priority>1.0</priority></url>' . "\n";
 echo '  <url><loc>' . $base . 'calificaciones.html</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>' . "\n";
+echo '  <url><loc>' . $base . 'subastas.html</loc><changefreq>daily</changefreq><priority>0.7</priority></url>' . "\n";
 foreach ($cards as $c) {
   if (empty($c['id']) || !preg_match('/^[0-9a-f-]{36}$/i', $c['id'])) continue;
   $d = substr($c['updated_at'] ?? $c['created_at'] ?? '', 0, 10);
