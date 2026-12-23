@@ -208,7 +208,7 @@ function startShowcase() {
   const box = $('showcase'), fan = $('fan'), n = list.length;
   if (n < 3) return;
   box.hidden = false;
-  fan.innerHTML = list.map(p => '<a class="fan-card" draggable="false" href="product.html?id=' + encodeURIComponent(p.id) + '"><img data-src="' + p.imageFront + '" alt="Carta ' + esc(p.name) + '" draggable="false"></a>').join('');
+  fan.innerHTML = list.map(p => '<a class="fan-card" draggable="false" href="' + wizzCardUrl(p) + '"><img data-src="' + p.imageFront + '" alt="Carta ' + esc(p.name) + '" draggable="false"></a>').join('');
   const many = n > 12;
   $('sc-dots').innerHTML = many
     ? '<button class="sc-step" data-step="-1" aria-label="Anterior">◀</button><span class="sc-count"></span><button class="sc-step" data-step="1" aria-label="Siguiente">▶</button>'
@@ -223,7 +223,7 @@ function startShowcase() {
     dots.forEach((d, k) => d.classList.toggle('on', k === index));
     if (many) $('sc-dots').querySelector('.sc-count').textContent = (index + 1) + ' / ' + n;
     $('sc-name').textContent = list[index].name;
-    $('sc-price').textContent = clp(list[index].price);
+    $('sc-price').textContent = list[index].auction ? 'EN SUBASTA' : clp(list[index].price);
   };
   dots.forEach((d, k) => d.onclick = () => { touched = Date.now(); show(k); });
   $('sc-dots').querySelectorAll('.sc-step').forEach(b => b.onclick = () => { touched = Date.now(); show(index + +b.dataset.step); });

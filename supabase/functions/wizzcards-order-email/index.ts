@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
     const ids = [...normalized.keys()];
     const { data: cards, error: cardsError } = await admin
       .from("cards")
-      .select("id,title,player_name,team_name,card_number,variant,sale_price_clp,seller_id,seller_name,inventory(quantity_available)")
+      .select("id,title,player_name,team_name,card_number,variant,sale_price_clp,seller_id,seller_name,inventory(quantity_available,quantity_reserved)")
       .eq("is_published", true)
       .in("id", ids);
     if (cardsError) {
@@ -94,7 +94,8 @@ Deno.serve(async (req: Request) => {
       const card: any = cardMap.get(id);
       if (!card) return json({ error: "Una de las cartas ya no está publicada o no existe. Actualiza el catálogo." }, 409, origin);
       const inv = Array.isArray(card.inventory) ? card.inventory[0] : card.inventory;
-      const available = Math.max(0, Number(inv?.quantity_available || 0));
+      // No cuentan las unidades reservadas por una subasta o por un pago con tarjeta en curso.
+      const available = Math.max(0, Number(inv?.quantity_available || 0) - Number(inv?.quantity_reserved || 0));
       if (quantity > available) {
         return json({ error: (card.player_name || card.title || "Una carta") + " tiene solo " + available + " unidad(es) disponible(s). Actualiza tu carrito." }, 409, origin);
       }

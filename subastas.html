@@ -18,6 +18,8 @@ button.ghost{background:transparent;border-color:var(--line)}button:focus-visibl
 .panel{margin-top:20px;padding:20px;background:linear-gradient(155deg,#152847,#0d172a);border:1px solid var(--line)}
 .auction{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:26px;border-width:3px}.auction.ended{border-color:var(--red);box-shadow:0 0 26px #e0202055}
 .photo{position:relative;overflow:hidden;display:grid;place-items:center;align-self:start;min-height:200px;padding:14px;background:radial-gradient(circle,#28558e,#101a30 70%)}.photo img{display:block;width:100%;max-height:480px;object-fit:contain}
+.photo.pack{gap:12px}.thumbs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.thumbs button{width:72px;padding:3px;background:#071225;border:2px solid var(--line)}.thumbs button[aria-pressed=true]{border-color:var(--gold)}.thumbs img{height:92px}
+.includes{margin:12px 0 0;padding-left:18px;line-height:1.5;font-size:15px}
 .ended .photo img{filter:brightness(.55)}
 .band{position:absolute;top:50%;left:-15%;width:130%;padding:13px 0;transform:translateY(-50%) rotate(-18deg);text-align:center;font-size:25px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,#8f0808,var(--red),#8f0808);border-block:2px solid var(--gold);text-shadow:2px 2px #300}
 .info h2{font-size:23px;color:#fff;line-height:1.25}.clock{margin:18px 0;padding:14px;text-align:center;background:#071225;border:1px solid var(--line)}
@@ -33,7 +35,7 @@ button:disabled{opacity:.5;cursor:not-allowed}a.button{display:block;text-align:
 </style></head>
 <body><main class="wrap">
 <div class="top"><a class="brand" href="index.html">WIZZCARDS<small>SUBASTAS DE 24 HORAS</small></a><a href="index.html#catalogo">← Volver a la tienda</a></div>
-<h1>Subastas de 24 horas</h1><p class="muted">Una carta, un día. Cuando el reloj llega a cero, se la lleva la oferta más alta.</p>
+<h1>Subastas de 24 horas</h1><p class="muted">Una carta o un pack, un día. Cuando el reloj llega a cero, se la lleva la oferta más alta.</p>
 <div class="notice" id="account"></div>
 <div id="list"><section class="panel"><p class="muted">Cargando subastas…</p></section></div>
 <section class="panel"><h2>Cómo funciona</h2><ol class="rules">
@@ -44,7 +46,7 @@ button:disabled{opacity:.5;cursor:not-allowed}a.button{display:block;text-align:
 <li>Si el ganador no paga, recibe un strike y la carta se ofrece a la segunda persona. Con 3 strikes ya no puede participar en subastas.</li>
 <li>Con el pago verificado coordinamos el envío por Starken o Bluexpress. El envío se paga aparte.</li></ol></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261225"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261226"></script>
 <script>
 const client = window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
@@ -52,7 +54,7 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const clp = n => '$' + Number(n).toLocaleString('es-CL', { useGrouping: 'always' });
 const when = d => new Date(d).toLocaleString('es-CL', { timeZone: 'America/Santiago', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const HURRY = 2 * 60e3, WA = 'https://wa.me/56945678616?text=';
-let board = null, offset = 0, loading = false; // offset: diferencia entre el reloj del servidor y el del cliente
+let board = null, arrived = false, offset = 0, loading = false; // offset: diferencia entre el reloj del servidor y el del cliente
 const now = () => Date.now() + offset;
 const cardWithFee = n => Math.ceil(n * 1000 / (1000 - board.fee_permille));
 
@@ -67,8 +69,8 @@ async function load() {
 }
 
 // Cada subasta se arma una vez y luego solo cambian sus partes, para no borrar lo que el cliente está escribiendo.
-const SKELETON = `<div class="photo"><img alt=""><div class="band" hidden></div></div>
-  <div class="info"><h2></h2><p class="muted" data-p="subtitle"></p>
+const SKELETON = `<div class="photo"><img alt=""><div class="thumbs" hidden></div><div class="band" hidden></div></div>
+  <div class="info"><h2></h2><p class="muted" data-p="subtitle"></p><ul class="includes" hidden></ul>
     <div class="clock"><span></span><b></b></div>
     <div class="price"><span></span><b></b></div>
     <p class="won" hidden></p><div class="notice" role="status"></div><div data-p="action"></div>
@@ -85,14 +87,31 @@ function draw() {
     let el = $('a-' + a.id);
     if (!el) {
       el = document.createElement('section'); el.id = 'a-' + a.id; el.className = 'panel auction'; el.dataset.id = a.id; el.innerHTML = SKELETON;
-      const img = el.querySelector('img'), src = wizzPublicCardImage(a.image);
-      if (src) { img.src = src; img.alt = a.title; } else img.remove();
+      photos(el, a.cards);
       el.querySelector('h2').textContent = a.title; el.querySelector('[data-p=subtitle]').textContent = a.subtitle;
     }
     if ($('list').children[i] !== el) $('list').insertBefore(el, $('list').children[i] || null);
     paint(el, a);
   });
   tick();
+  if (!arrived) { arrived = true; const el = location.hash && $(location.hash.slice(1)); if (el) el.scrollIntoView(); } // viene desde una carta del catálogo
+}
+// Foto grande y, si es un pack, una miniatura por carta para cambiarla.
+function photos(el, cards) {
+  const img = el.querySelector('img'), thumbs = el.querySelector('.thumbs');
+  const show = i => {
+    const src = wizzPublicCardImage(cards[i].image);
+    img.hidden = !src; if (src) img.src = src; img.alt = cards[i].title;
+    [...thumbs.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  };
+  if (cards.length > 1) {
+    el.querySelector('.photo').classList.add('pack'); thumbs.hidden = false;
+    thumbs.innerHTML = cards.map(c => '<button type="button" aria-label="Ver ' + esc(c.title) + '"><img src="' + esc(wizzPublicCardImage(c.image) || '') + '" alt=""></button>').join('');
+    thumbs.onclick = e => { const b = e.target.closest('button'); if (b) show([...thumbs.children].indexOf(b)); };
+    const list = el.querySelector('.includes');
+    list.hidden = false; list.innerHTML = cards.map(c => '<li>' + esc(c.title) + '</li>').join('');
+  }
+  show(0);
 }
 function paint(el, a) {
   const q = s => el.querySelector(s), ended = !['live', 'scheduled'].includes(a.state), sold = ended && a.winner;
@@ -128,7 +147,7 @@ function payment(a) {
   if (a.state === 'paid') return '<p class="notice good">✔ Pago recibido. Te contactaremos para coordinar el envío.</p>';
   if (a.transfer_claimed) return '<p class="notice">Avisaste que ya transferiste. Cuando lo verifiquemos te llegará un correo.</p>';
   if (new Date(a.pay_due_at) <= now()) return '<p class="notice bad">El plazo para pagar terminó.</p>';
-  const text = 'Hola WizzCards, gané la subasta de ' + a.title + ' por ' + clp(a.price) + '. Quiero pagar por transferencia.';
+  const text = 'Hola WizzCards, gané la subasta "' + a.title + '" por ' + clp(a.price) + '. Quiero pagar por transferencia.';
   return '<div class="pay"><p class="muted">Tienes hasta el ' + when(a.pay_due_at) + ' para pagar.</p>' +
     '<button type="button" data-do="card">Tarjeta de débito o crédito · ' + clp(cardWithFee(a.price)) + '</button>' +
     '<a class="button" target="_blank" rel="noopener" href="' + WA + encodeURIComponent(text) + '">Transferencia · ' + clp(a.price) + ' (pedir datos por WhatsApp)</a>' +
