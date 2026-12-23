@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es"><head>
+<script>/* En github.io se redirige a wizzcards.cl, salvo la vista previa (?preview) para revisar cambios antes de publicarlos. */if(location.hostname==="wizzcardss.github.io"){let preview=false;try{if(/[?&]preview\b/.test(location.search))sessionStorage.setItem("wizzPreview","1");preview=sessionStorage.getItem("wizzPreview")==="1"}catch(e){}if(!preview)location.replace("https://wizzcards.cl"+location.pathname.replace(/^\/wizzcards-arcade-store/,"")+location.search+location.hash)}</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050914"><title>Subastas · Administración | WizzCards</title><link rel="icon" href="favicon.ico">
+<style>
+:root{--bg:#050914;--blue:#075bff;--cyan:#25d9ff;--gold:#ffd21c;--white:#f4f7ff;--muted:#aab9d2;--line:#1e4b91;--red:#e02020}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102d65,transparent 55%),var(--bg);color:var(--white);font:16px Arial,sans-serif}
+.wrap{max-width:1200px;margin:26px auto;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:3px}.brand small{display:block;color:var(--gold);font-size:11px;margin-top:6px}a{color:var(--cyan)}
+.panel{margin-top:20px;padding:20px;background:linear-gradient(155deg,#152847,#0d172a);border:1px solid var(--line)}
+h1{font-size:22px;margin:0 0 8px}label{display:block;margin:10px 0;color:#dce8fa;font-size:14px}
+input,select{width:100%;margin-top:5px;padding:10px;background:#071225;color:#fff;border:1px solid var(--line);border-radius:5px;font:inherit}
+button{cursor:pointer;padding:10px 14px;background:var(--blue);color:#fff;border:1px solid var(--cyan);border-radius:4px;font:inherit;font-weight:bold}button.ghost{background:transparent}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.bar label{margin:0;flex:1;min-width:220px}.chk{display:flex;gap:8px;align-items:center;min-width:auto!important;flex:0!important;white-space:nowrap}.chk input{width:auto;margin:0}
+.hidden{display:none!important}.status{margin-top:12px;color:var(--muted)}.status.err{color:#ff8b8b}
+.grid{display:grid;grid-template-columns:2fr 1fr 1fr 1.3fr;gap:12px;align-items:end}button:disabled{opacity:.5}button.danger{background:#7d1212;border-color:#ff8b8b}
+.item{padding:16px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.item b{font-size:17px}.item p{margin:6px 0}.mut{color:var(--muted);font-size:14px;line-height:1.5}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tag{display:inline-block;margin-left:6px;padding:3px 8px;border-radius:3px;font-size:12px;font-weight:bold;background:#23406f}.tag.live,.tag.paid{background:#0f4d2c;color:#7dffb7}.tag.wait{background:#4d3a0f;color:#ffd77d}.tag.expired,.tag.cancelled{background:#4d1313;color:#ffb3b3}
+summary{cursor:pointer;color:var(--cyan)}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style></head><body><main class="wrap">
+<div class="top"><div class="brand">WIZZCARDS<small>SUBASTAS · SOLO ADMINISTRADOR</small></div><a href="subastas.html">Ver la página de subastas ↗</a></div>
+<section class="panel" id="login"><h1>Acceso administrador</h1>
+<form id="lf"><label>Correo<input id="le" type="email" required autocomplete="username"></label><label>Contraseña<input id="lp" type="password" required autocomplete="current-password"></label><button>ENTRAR</button></form><div class="status" id="ls" role="status"></div></section>
+<div id="main" class="hidden">
+<section class="panel"><div class="top"><h1>Nueva subasta</h1><button class="ghost" id="out">Salir</button></div>
+<form id="nf"><div class="grid"><label>Carta<select id="card" required></select></label><label>Precio inicial (lo mínimo que aceptas)<input id="price" inputmode="numeric" required placeholder="10.000"></label><label>Cada oferta sube al menos<input id="step" inputmode="numeric" required value="500"></label><label>Empieza (vacío: ahora mismo)<input id="start" type="datetime-local"></label></div>
+<p class="mut">Dura 24 horas. Mientras tanto la carta sale del catálogo, y vuelve sola si no se vende.</p><button id="create">CREAR SUBASTA</button></form><div class="status" id="st" role="status"></div></section>
+<section class="panel"><h1>Subastas</h1><div id="list"></div></section>
+<section class="panel"><h1>Strikes</h1><p class="mut">Con 3 strikes la persona ya no puede ofertar. Si fue un error, puedes quitar uno.</p><div id="strikes"></div></section></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261225"></script>
+<script>
+const client = window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clp = n => '$' + Number(n || 0).toLocaleString('es-CL', { useGrouping: 'always' });
+const digits = id => Number($(id).value.replace(/\D/g, ''));
+const when = d => new Date(d).toLocaleString('es-CL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const say = (msg, err) => { $('st').textContent = msg; $('st').classList.toggle('err', !!err); };
+let auctions = [];
+
+$('lf').addEventListener('submit', async e => {
+  e.preventDefault(); $('ls').textContent = 'Entrando…';
+  const { error } = await client.auth.signInWithPassword({ email: $('le').value.trim(), password: $('lp').value });
+  if (error) { $('ls').textContent = 'Correo o contraseña incorrectos.'; return; }
+  load();
+});
+$('out').onclick = async () => { await client.auth.signOut(); $('main').classList.add('hidden'); $('login').classList.remove('hidden'); $('ls').textContent = ''; };
+
+async function load() {
+  const { data: s } = await client.auth.getSession(); if (!s.session) return;
+  const { data, error } = await client.rpc('wizz_admin_auctions');
+  if (error) { $('ls').textContent = error.message === 'no autorizado' ? 'Esta cuenta no es de administrador.' : 'No pudimos cargar las subastas. Intenta de nuevo.'; return; }
+  $('login').classList.add('hidden'); $('main').classList.remove('hidden');
+  auctions = data.auctions;
+  const chosen = $('card').value;
+  $('card').innerHTML = '<option value="">Elige una carta…</option>' + data.cards.map(c => `<option value="${c.id}">${esc(c.title)} (${clp(c.price)})</option>`).join('');
+  $('card').value = chosen; if ($('card').selectedIndex < 0) $('card').value = '';
+  $('list').innerHTML = auctions.map(item).join('') || '<p class="mut">Todavía no has creado subastas.</p>';
+  $('strikes').innerHTML = data.strikes.map(x => `<div class="item"><b>${esc(x.name)}</b> <span class="tag ${x.total >= 3 ? 'expired' : 'wait'}">${x.total} de 3</span><p class="mut">${esc(x.email)} · ${esc(x.title)} · ${when(x.at)}</p><button class="ghost" data-act="strike" data-id="${x.id}">Quitar este strike</button></div>`).join('') || '<p class="mut">Nadie tiene strikes.</p>';
+}
+function state(a) {
+  if (a.status === 'open') return new Date(a.starts_at) > new Date() ? ['wait', 'PROGRAMADA'] : ['live', 'EN CURSO'];
+  if (a.status === 'awaiting_payment') return ['wait', a.transfer_claimed_at ? 'REVISAR TRANSFERENCIA' : 'ESPERANDO PAGO'];
+  return { paid: ['paid', 'PAGADA'], expired: ['expired', a.bids.length ? 'SIN VENDER' : 'CADUCADA'], cancelled: ['cancelled', 'CANCELADA'] }[a.status];
+}
+function item(a) {
+  const [cls, label] = state(a), acts = [];
+  if (a.status === 'open') acts.push(['cancel', 'Cancelar subasta', 'danger']);
+  if (a.status === 'awaiting_payment') { acts.push(['paid', 'Llegó la transferencia', '']); if (a.transfer_claimed_at) acts.push(['unpaid', 'No llegó: dar por no pagada', 'danger']); }
+  return `<div class="item"><b>${esc(a.title)}</b><span class="tag ${cls}">${label}</span>
+    <p class="mut">Desde ${clp(a.start_price)}, sube ${clp(a.step)} · ${when(a.starts_at)} a ${when(a.ends_at)}</p>
+    ${a.winner_name ? `<p>${a.offer_round === 2 ? 'Ofrecida a la segunda persona' : 'Adjudicada'}: <b>${esc(a.winner_name)}</b> por <b>${clp(a.final_price)}</b><br><span class="mut">${esc(a.winner_email)} · ${esc(a.winner_phone)}${a.status === 'awaiting_payment' ? ' · paga hasta ' + when(a.pay_due_at) : ''}${a.status === 'paid' && a.order_number ? ' · pedido #' + a.order_number + (a.payment_provider === 'mercadopago' ? ' con tarjeta' : ' por transferencia') : ''}</span></p>` : ''}
+    ${a.bids.length ? `<details><summary>${a.bids.length} ${a.bids.length === 1 ? 'oferta' : 'ofertas'}, la más alta ${clp(a.bids[0].amount)}</summary>${a.bids.map(b => `<p class="mut">${clp(b.amount)} · ${esc(b.name)} (${esc(b.email)}) · ${when(b.at)}</p>`).join('')}</details>` : '<p class="mut">Sin ofertas.</p>'}
+    ${acts.length ? `<div class="acts">${acts.map(([act, text, c]) => `<button class="${c}" data-act="${act}" data-id="${a.id}">${text}</button>`).join('')}</div>` : ''}</div>`;
+}
+$('nf').addEventListener('submit', async e => {
+  e.preventDefault(); $('create').disabled = true; say('Creando…');
+  const { error } = await client.rpc('wizz_admin_auction_create', { p_card: $('card').value, p_start_price: digits('price'), p_step: digits('step'), p_starts_at: $('start').value ? new Date($('start').value).toISOString() : null });
+  $('create').disabled = false;
+  if (error) return say(error.code === 'P0001' ? error.message : 'No pudimos crear la subasta. Revisa los datos.', true);
+  $('nf').reset(); say('✔ Subasta creada.'); load();
+});
+// Cada acción pide un segundo toque para confirmar.
+const CALLS = {
+  cancel: id => ['wizz_admin_auction_cancel', { p_auction: id }], paid: id => ['wizz_admin_auction_transfer', { p_auction: id, p_ok: true }],
+  unpaid: id => ['wizz_admin_auction_transfer', { p_auction: id, p_ok: false }], strike: id => ['wizz_admin_strike_remove', { p_id: Number(id) }]
+};
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿Confirmar? ' + b.textContent; return; }
+  b.disabled = true;
+  const { error } = await client.rpc(...CALLS[b.dataset.act](b.dataset.id));
+  say(error ? (error.code === 'P0001' ? error.message : 'No pudimos hacer el cambio. Intenta de nuevo.') : '✔ Listo.', !!error); load();
+});
+load();
+</script></body></html>
