@@ -24,10 +24,10 @@ async function loadWizzCatalog(onlyId) {
       order: "created_at.desc"
     });
     if (onlyId && /^[0-9a-f-]{36}$/i.test(onlyId)) params.set("id", "eq." + onlyId);
-    const response = await fetch(
-      WIZZ_SUPABASE_URL + "/rest/v1/cards?" + params.toString(),
-      { headers: WIZZ_HEADERS }
-    );
+    const [response, auctions] = await Promise.all([
+      fetch(WIZZ_SUPABASE_URL + "/rest/v1/cards?" + params.toString(), { headers: WIZZ_HEADERS }),
+      loadWizzAuctioned()
+    ]);
     if (!response.ok) {
       const detail = await response.text();
       throw new Error("Supabase respondió " + response.status + ": " + detail);
@@ -57,6 +57,7 @@ async function loadWizzCatalog(onlyId) {
           stock: inventoryRow ? Math.max(0, Number(inventoryRow.quantity_available ?? 0)) : 0,
           featured: Boolean(card.is_featured),
           description: card.description || "",
+          auction: auctions[card.id] || null,
           imageFront: photos[0] || null,
           imageBack: photos[1] || null,
           seller: card.seller_name || "",
@@ -70,6 +71,21 @@ async function loadWizzCatalog(onlyId) {
     return await loadBackupCatalog(error);
   }
 }
+
+// Ejemplo de subastas para mostrar (?ejemplo, solo en la vista previa de github.io). Los datos están en subastas-ejemplo.js.
+const WIZZ_DEMO = location.hostname === "wizzcardss.github.io" && /[?&]ejemplo\b/.test(location.search);
+const WIZZ_DEMO_MESSI = [["417bdfb9-3459-4e25-9ac6-ecebc41b832e", "Lionel Messi — Total Kings 2009-10"], ["55bb4963-e1c7-45b8-b45c-aeabb920bff1", "Lionel Messi — Total Kings 2012"], ["6b33f77e-3206-43af-a8b7-d454291040bf", "Lionel Messi — Total Kings 2018-19"]];
+
+// Cartas que están en una subasta: { idCarta: idSubasta }. Se ven en el catálogo, pero solo se consiguen en la subasta.
+async function loadWizzAuctioned() {
+  if (WIZZ_DEMO) return Object.fromEntries(WIZZ_DEMO_MESSI.map(([id]) => [id, "messi"]));
+  try {
+    const response = await fetch(WIZZ_SUPABASE_URL + "/rest/v1/rpc/wizz_auctioned_cards", { headers: WIZZ_HEADERS, cache: "no-store" });
+    if (!response.ok) return {};
+    return Object.fromEntries((await response.json()).map(row => [row.card_id, row.auction_id]));
+  } catch (error) { return {}; }
+}
+const wizzCardUrl = p => p.auction ? "subastas.html" + (WIZZ_DEMO ? "?preview&ejemplo" : "") + "#a-" + p.auction : "product.html?id=" + encodeURIComponent(p.id);
 
 // Catálogo de respaldo (catalog.json) por si Supabase no responde o no hay cartas publicadas.
 async function loadBackupCatalog(errorIfMissing) {
@@ -91,14 +107,14 @@ async function getWizzStockSnapshot(cardIds) {
     card_id: "in.(" + ids.join(",") + ")",
     "cards.is_published": "eq.true"
   });
-  const response = await fetch(WIZZ_SUPABASE_URL + "/rest/v1/inventory?" + params.toString(), {
-    headers: WIZZ_HEADERS,
-    cache: "no-store"
-  });
+  const [response, auctions] = await Promise.all([
+    fetch(WIZZ_SUPABASE_URL + "/rest/v1/inventory?" + params.toString(), { headers: WIZZ_HEADERS, cache: "no-store" }),
+    loadWizzAuctioned()
+  ]);
   if (!response.ok) throw new Error("No se pudo verificar el inventario (" + response.status + ")");
   const rows = await response.json();
   rows.forEach(row => {
-    result[row.card_id] = Math.max(0, Number(row.quantity_available || 0));
+    result[row.card_id] = auctions[row.card_id] ? 0 : Math.max(0, Number(row.quantity_available || 0));
   });
   return result;
 }
