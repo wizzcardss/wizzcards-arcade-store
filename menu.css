@@ -65,7 +65,7 @@ html{scroll-padding-top:80px}
 .dots .sc-step:hover{color:var(--cyan)}
 .sc-count{font:10px 'Press Start 2P';color:#bdcce1;min-width:72px;text-align:center}
 @media(max-width:520px){.fan{height:290px}.fan-card{width:160px;height:224px;top:10px}.fan-card.is-left{transform:translateX(-108%) translateY(16px) rotate(-10deg) scale(.8)}.fan-card.is-right{transform:translateX(8%) translateY(16px) rotate(10deg) scale(.8)}}
-@media(max-width:1260px){.hero{overflow-x:clip}}
+@media(max-width:1300px){.hero{overflow-x:clip}}
 @media(prefers-reduced-motion:reduce){.fan-card,.dots button{transition:none}}
 /* Botón flotante de WhatsApp */
 .wa-float{position:fixed;right:18px;bottom:18px;z-index:8;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 4px 16px #0008,0 0 0 3px #050914;transition:transform .15s}
