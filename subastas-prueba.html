@@ -6,7 +6,7 @@ if (location.hostname !== 'wizzcardss.github.io') location.replace('subastas.htm
 else {
   try { sessionStorage.setItem('wizzPreview', '1'); } catch (e) {}
   fetch('subastas.html', { cache: 'no-store' }).then(r => r.text()).then(html => {
-    const page = html.replace('<script>\nconst client', '<script src="subastas-prueba.js?v=3"><\/script><script>\nconst client').replace(/window\.supabase\.createClient\([^)]*\)/, 'wizzPruebaClient()');
+    const page = html.replace('<script>\nconst client', '<script src="subastas-prueba.js?v=4"><\/script><script>\nconst client').replace(/window\.supabase\.createClient\([^)]*\)/, 'wizzPruebaClient()');
     document.open(); document.write(page); document.close();
   });
 }
