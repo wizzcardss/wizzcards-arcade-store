@@ -1,5 +1,8 @@
 // Subastas en preparación, solo para revisarlas en subastas-prueba.html. No tocan la base de datos ni envían correos.
 const WIZZ_LOTES = [
+  { id: 'messi', start_price: 25000, title: 'Pack 3 Messi Total Kings · Edición Única',
+    subtitle: '¡Tres épocas del mejor del mundo en un solo pack! Messi con la Bota de Oro en 2009-10, con el Balón de Oro en 2012 y levantando la copa de LaLiga en 2018-19. Las tres son Edición Única con puntaje perfecto: 100, 100 y 100. Por separado cuestan $45.000 y aquí parten en $25.000. ¿Dejarás que otro se las lleve?',
+    cards: [['417bdfb9-3459-4e25-9ac6-ecebc41b832e/front.webp', 'Lionel Messi — Total Kings 2009-10'], ['55bb4963-e1c7-45b8-b45c-aeabb920bff1/front.webp', 'Lionel Messi — Total Kings 2012'], ['6b33f77e-3206-43af-a8b7-d454291040bf/front.webp', 'Lionel Messi — Total Kings 2018-19']] },
   { id: 'bayern', start_price: 5000, title: 'Lote Bayern Múnich · 4 cartas',
     subtitle: '¡El gigante de Baviera en tus manos! Los goles de Harry Kane en versión Chrome, la magia de Ribéry y una muralla de campeones del mundo: Boateng (2014) y Lucas Hernández (2018). Cuatro cartas, un solo ganador.',
     cards: [['bayern-kane', 'Harry Kane — Topps Chrome'], ['bayern-ribery', 'Franck Ribéry #169 — Panini Adrenalyn XL FIFA 365'], ['bayern-hernandez', 'Lucas Hernández BAY8 — Topps Match Attax'], ['bayern-boateng', 'Jérôme Boateng BAY10 — Topps Match Attax']] },
@@ -25,6 +28,6 @@ function wizzPruebaClient() {
       auctions: lotes.map(l => ({ ...l, price: l.bids[0]?.amount, minimum: l.bids[0] ? l.bids[0].amount + l.step : l.start_price, bid_count: l.bids.length, my_state: l.bids[0] ? 'leading' : null })) }),
     wizz_auction_bid: ({ p_auction, p_amount }) => { lotes.find(l => l.id === p_auction).bids.unshift({ name: 'Tú', amount: p_amount, mine: true }); return {}; }
   };
-  document.querySelector('.top').insertAdjacentHTML('afterend', '<p class="notice"><b>PRUEBA.</b> Así se verán tus 5 subastas. Todavía no están en la tienda: puedes ofertar para probar, porque nada se guarda ni se cobra.</p>');
+  document.querySelector('.top').insertAdjacentHTML('afterend', '<p class="notice"><b>PRUEBA.</b> Así se verán tus 6 subastas. Todavía no están en la tienda: puedes ofertar para probar, porque nada se guarda ni se cobra.</p>');
   return { rpc: async (name, args) => ({ data: calls[name](args), error: null }) };
 }
