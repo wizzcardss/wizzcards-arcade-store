@@ -15,11 +15,11 @@ end $$;
 create function public.wizz_auction_picks_closed() returns trigger language plpgsql security definer set search_path to 'public' as $$
 declare r record; v_paid boolean := new.status = 'paid';
 begin
-  for r in select card_id, count(*)::int n, string_agg(name, ', ' order by position) names from wizz_pack_items where auction_id = new.id group by card_id loop
-    update inventory set quantity_reserved = greatest(0, quantity_reserved - r.n), quantity_available = quantity_available - case when v_paid then r.n else 0 end, updated_at = now() where card_id = r.card_id;
-    update wizz_pack_items set sold = v_paid, sold_at = case when v_paid then now() end, auction_id = null, reserved_until = null where card_id = r.card_id and auction_id = new.id;
-    if v_paid then
-      insert into inventory_movements (card_id, movement_type, quantity_change, reference_order_id, notes) values (r.card_id, 'sale', -r.n, new.order_id, 'Vendida en subasta: ' || r.names);
+  for r in select card_id, count(*)::int n, count(*) filter (where v_paid and not sold)::int n_sold, string_agg(name, ', ' order by position) names from wizz_pack_items where auction_id = new.id group by card_id loop
+    update inventory set quantity_reserved = greatest(0, quantity_reserved - r.n), quantity_available = quantity_available - r.n_sold, updated_at = now() where card_id = r.card_id;
+    update wizz_pack_items set sold = sold or v_paid, sold_at = coalesce(sold_at, case when v_paid then now() end), auction_id = null, reserved_until = null where card_id = r.card_id and auction_id = new.id;
+    if r.n_sold > 0 then
+      insert into inventory_movements (card_id, movement_type, quantity_change, reference_order_id, notes) values (r.card_id, 'sale', -r.n_sold, new.order_id, 'Vendida en subasta: ' || r.names);
       perform wizz_pack_sync(r.card_id);
     end if;
   end loop;
