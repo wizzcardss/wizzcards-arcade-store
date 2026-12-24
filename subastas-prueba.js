@@ -5,7 +5,7 @@ const WIZZ_LOTES = [
     cards: [['bayern-kane', 'Harry Kane — Topps Chrome'], ['bayern-ribery', 'Franck Ribéry #169 — Panini Adrenalyn XL FIFA 365'], ['bayern-hernandez', 'Lucas Hernández BAY8 — Topps Match Attax'], ['bayern-boateng', 'Jérôme Boateng BAY10 — Topps Match Attax']] },
   { id: 'monopoly', start_price: 8000, title: 'Lote Monopoly Prizm Mundial 2026 · 18 cartas',
     subtitle: '¡Pasa por la salida y llévate a las leyendas! Luis Figo, Balón de Oro 2000, junto a cuatro campeones del mundo con España: Piqué, Busquets, Xabi Alonso y David Silva. Además vienen Pepe, Pulisic y 11 cartas más. ¡18 cartas de un solo golpe!',
-    cards: [['monopoly', 'Lote Monopoly Prizm Mundial 2026']] },
+    cards: [['monopoly', 'Lote Monopoly Prizm Mundial 2026'], ['589cd5f8-6df0-4b6b-b591-847131da571b/front.webp', 'Christian Pulisic S7 (una de las 18)']] },
   { id: 'prizm', start_price: 5000, title: 'Lote Prizm Mundial 2026 · 17 cartas',
     subtitle: '¡Puro brillo mundialista! Singo con reflejo de ondas, Ángel Estrada y Jordi Cortizo con brillo de mosaico, y los rookies Nypan y Cortizo. También Thiaw, Kramarić, Bellegarde, Emegha, Rieder, Circati y 7 cartas más. ¡17 cartas para armar tu propia selección!',
     cards: [['prizm', 'Lote Prizm Mundial 2026']] },
@@ -19,7 +19,7 @@ const WIZZ_LOTES = [
 function wizzPruebaClient() {
   const iso = t => new Date(t).toISOString(), t0 = Date.now();
   const lotes = WIZZ_LOTES.map(l => ({ ...l, step: 500, state: 'live', starts_at: iso(t0), ends_at: iso(t0 + 24 * 3600e3), bids: [],
-    cards: l.cards.map(([file, title]) => ({ title, image: new URL('assets/subastas/' + file + '.webp', location.href).href })) }));
+    cards: l.cards.map(([file, title]) => ({ title, image: file.includes('/') ? file : new URL('assets/subastas/' + file + '.webp', location.href).href })) }));
   const calls = {
     wizz_auction_board: () => ({ now: iso(Date.now()), fee_permille: 38, me: { active: true, strikes: 0, admin: false },
       auctions: lotes.map(l => ({ ...l, price: l.bids[0]?.amount, minimum: l.bids[0] ? l.bids[0].amount + l.step : l.start_price, bid_count: l.bids.length, my_state: l.bids[0] ? 'leading' : null })) }),

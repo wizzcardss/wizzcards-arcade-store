@@ -18,9 +18,14 @@ button.ghost{background:transparent;border-color:var(--line)}button:focus-visibl
 .auction{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:26px;border-width:3px}.auction.ended{border-color:var(--red);box-shadow:0 0 26px #e0202055}
 .photo{position:relative;overflow:hidden;display:grid;place-items:center;align-self:start;min-height:200px;padding:14px;background:radial-gradient(circle,#28558e,#101a30 70%)}.photo img{display:block;width:100%;max-height:480px;object-fit:contain}
 .photo.pack{gap:12px}.thumbs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.thumbs button{width:72px;padding:3px;background:#071225;border:2px solid var(--line)}.thumbs button[aria-pressed=true]{border-color:var(--gold)}.thumbs img{height:92px}
+.zoom-in{position:relative;display:block;width:100%;padding:0;background:none;border:0;cursor:zoom-in}.zoom-in span{position:absolute;right:8px;bottom:8px;padding:6px 10px;background:#071225dd;border:1px solid var(--cyan);border-radius:4px;font-size:14px}
+#zoom{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#000e;color:#fff}#zoom button{position:absolute;padding:10px 16px;background:#071225dd;font-size:22px;line-height:1.1}
+#zoom .view{display:flex;width:100%;height:100%;overflow:auto}#zoom img{flex:none;margin:auto;max-width:100%;max-height:100%;cursor:zoom-in}#zoom .big img{max-width:none;max-height:none;cursor:zoom-out}
+#zoom p{position:absolute;left:50%;bottom:12px;width:max-content;max-width:calc(100% - 24px);margin:0;padding:8px 12px;transform:translateX(-50%);text-align:center;font-size:15px;background:#071225dd;border-radius:4px;pointer-events:none}#zoom .big~p{display:none}
+.close{top:12px;right:12px}.prev,.next{top:50%;transform:translateY(-50%)}.prev{left:12px}.next{right:12px}
 .includes{margin:12px 0 0;padding-left:18px;line-height:1.5;font-size:15px}
 .ended .photo img{filter:brightness(.55)}
-.band{position:absolute;top:50%;left:-15%;width:130%;padding:13px 0;transform:translateY(-50%) rotate(-18deg);text-align:center;font-size:25px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,#8f0808,var(--red),#8f0808);border-block:2px solid var(--gold);text-shadow:2px 2px #300}
+.band{position:absolute;pointer-events:none;top:50%;left:-15%;width:130%;padding:13px 0;transform:translateY(-50%) rotate(-18deg);text-align:center;font-size:25px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,#8f0808,var(--red),#8f0808);border-block:2px solid var(--gold);text-shadow:2px 2px #300}
 .info h2{font-size:23px;color:#fff;line-height:1.25}.clock{margin:18px 0;padding:14px;text-align:center;background:#071225;border:1px solid var(--line)}
 .clock span{display:block;color:var(--muted);font-size:14px}.clock b{display:block;margin-top:4px;font-size:40px;font-variant-numeric:tabular-nums;letter-spacing:2px;color:var(--cyan)}.clock.hurry{border-color:var(--red)}.clock.hurry b{color:#ff6b6b}
 .price{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.price b{font-size:34px;color:var(--gold)}
@@ -45,7 +50,8 @@ button:disabled{opacity:.5;cursor:not-allowed}a.button{display:block;text-align:
 <li>Si el ganador no paga, recibe un strike y la subasta pasa a la segunda oferta más alta. Con 3 strikes ya no puede participar en subastas.</li>
 <li>Con el pago verificado coordinamos el envío por Starken o Bluexpress. El envío se paga aparte.</li></ol></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261228"></script>
+<dialog id="zoom" aria-label="Foto ampliada"><div class="view"><img alt=""></div><button type="button" class="prev" aria-label="Carta anterior">‹</button><button type="button" class="next" aria-label="Carta siguiente">›</button><button type="button" class="close" aria-label="Cerrar">✕</button><p></p></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261229"></script>
 <script>
 const client = window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
@@ -68,7 +74,7 @@ async function load() {
 }
 
 // Cada subasta se arma una vez y luego solo cambian sus partes, para no borrar lo que el cliente está escribiendo.
-const SKELETON = `<div class="photo"><img alt=""><div class="thumbs" hidden></div><div class="band" hidden></div></div>
+const SKELETON = `<div class="photo"><button type="button" class="zoom-in" aria-label="Ampliar la foto"><img alt=""><span>🔍 Ampliar</span></button><div class="thumbs" hidden></div><div class="band" hidden></div></div>
   <div class="info"><h2></h2><p class="muted" data-p="subtitle"></p><ul class="includes" hidden></ul>
     <div class="clock"><span></span><b></b></div>
     <div class="price"><span></span><b></b></div>
@@ -97,20 +103,45 @@ function draw() {
 }
 // Foto grande y, si es un pack, una miniatura por carta para cambiarla.
 function photos(el, cards) {
-  const img = el.querySelector('img'), thumbs = el.querySelector('.thumbs');
+  const open = el.querySelector('.zoom-in'), img = open.querySelector('img'), thumbs = el.querySelector('.thumbs');
+  let shown = 0;
   const show = i => {
+    shown = i;
     const src = wizzPublicCardImage(cards[i].image);
-    img.hidden = !src; if (src) img.src = src; img.alt = cards[i].title;
+    open.hidden = !src; if (src) img.src = src; img.alt = cards[i].title;
     [...thumbs.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   };
   if (cards.length > 1) {
     el.querySelector('.photo').classList.add('pack'); thumbs.hidden = false;
-    thumbs.innerHTML = cards.map(c => '<button type="button" aria-label="Ver ' + esc(c.title) + '"><img src="' + esc(wizzPublicCardImage(c.image) || '') + '" alt=""></button>').join('');
+    thumbs.innerHTML = cards.map(c => '<button type="button" aria-label="Ver ' + esc(c.title) + '"><img loading="lazy" src="' + esc(wizzPublicCardImage(c.image) || '') + '" alt=""></button>').join('');
     thumbs.onclick = e => { const b = e.target.closest('button'); if (b) show([...thumbs.children].indexOf(b)); };
     const list = el.querySelector('.includes');
     list.hidden = false; list.innerHTML = cards.map(c => '<li>' + esc(c.title) + '</li>').join('');
   }
+  open.onclick = () => zoom(cards, shown);
   show(0);
+}
+// Foto a pantalla completa: un toque la acerca y otro la aleja. Acercada se recorre con el dedo o moviendo el mouse.
+function zoom(cards, i) {
+  const box = $('zoom'), view = box.querySelector('.view'), img = view.querySelector('img');
+  const show = k => {
+    i = (k + cards.length) % cards.length;
+    view.classList.remove('big'); img.style.width = ''; img.src = wizzPublicCardImage(cards[i].image); img.alt = cards[i].title;
+    box.querySelector('p').textContent = cards[i].title + (cards.length > 1 ? ' (' + (i + 1) + ' de ' + cards.length + ')' : '') + '. Toca la foto para acercarla.';
+  };
+  const look = (x, y) => { view.scrollLeft = x * (view.scrollWidth - view.clientWidth); view.scrollTop = y * (view.scrollHeight - view.clientHeight); };
+  img.onclick = e => {
+    const r = img.getBoundingClientRect(), big = view.classList.toggle('big');
+    img.style.width = big ? r.width * 2.5 + 'px' : '';
+    if (big) look((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  };
+  view.onpointermove = e => { if (e.pointerType === 'mouse' && view.classList.contains('big')) look(e.clientX / view.clientWidth, e.clientY / view.clientHeight); };
+  view.onclick = e => { if (e.target === view) box.close(); };
+  box.querySelector('.close').onclick = () => box.close();
+  box.querySelector('.prev').onclick = () => show(i - 1); box.querySelector('.next').onclick = () => show(i + 1);
+  box.querySelector('.prev').hidden = box.querySelector('.next').hidden = cards.length < 2;
+  box.onkeydown = e => { if (cards.length > 1 && e.key === 'ArrowLeft') show(i - 1); if (cards.length > 1 && e.key === 'ArrowRight') show(i + 1); };
+  show(i); box.showModal();
 }
 function paint(el, a) {
   const q = s => el.querySelector(s), ended = !['live', 'scheduled'].includes(a.state), sold = ended && a.winner;

@@ -120,7 +120,7 @@ async function getWizzStockSnapshot(cardIds) {
   css.textContent = ".pk-wrap{position:relative;display:block;height:420px;aspect-ratio:3/4;max-width:100%}.pk-wrap img{width:100%!important;height:100%!important;object-fit:fill!important;padding:0!important;display:block}.pk-wrap.tile{height:auto;width:100%}" +
     ".pk-sold,.pk-res,.pk-box{position:absolute;box-sizing:border-box;border-radius:4px;container-type:inline-size}.pk-sold{background:#0000004d;display:grid;place-items:center;overflow:hidden;pointer-events:none}" +
     ".pk-sold svg{position:absolute;inset:0;width:100%;height:100%}.pk-sold line{stroke:#e8302a;stroke-width:5cqw;stroke-linecap:round;vector-effect:non-scaling-stroke}.pk-sold b,.pk-res b{position:relative;background:#e8302a;color:#fff;font:bold 15cqw Arial,sans-serif;padding:3cqw 5cqw;border-radius:4cqw;letter-spacing:.5px;text-align:center;line-height:1.1}" +
-    ".pk-res{background:#0006;display:grid;place-items:center;pointer-events:none}.pk-res b{background:#c98a00;font-size:12cqw}.pk-box{pointer-events:none;border:0}.pk-box.sel{border:3px solid #25d9ff;background:#25d9ff33;box-shadow:0 0 14px #25d9ffcc}" +
+    ".pk-res{background:#0006;display:grid;place-items:center;pointer-events:none}.pk-res b{background:#c98a00;font-size:12cqw}.pk-auc{pointer-events:auto;text-decoration:none}.pk-auc b{background:#e8302a}.pk-box{pointer-events:none;border:0}.pk-box.sel{border:3px solid #25d9ff;background:#25d9ff33;box-shadow:0 0 14px #25d9ffcc}" +
     ".pk-pick{margin:14px 0}.pk-pick label{display:block;font-weight:bold;color:#ffd21c;margin-bottom:6px}.pk-pick select,.pk-tile select{width:100%;padding:11px;background:#0b1730;color:#f4f7ff;border:1px solid #25d9ff;font-size:16px}.pk-list{margin-top:8px;font-size:15px;color:#cfe3ff}.pk-list span{display:inline-block;margin:3px 6px 3px 0;padding:4px 8px;background:#075bff44;border:1px solid #25d9ff}.pk-list button{background:none;border:0;color:#ff8a8a;cursor:pointer;font-size:16px}" +
     ".pk-tile{margin-top:6px}@media(max-width:700px){.pk-wrap{height:320px}.pk-wrap.tile{height:auto}}";
   document.head.appendChild(css);
@@ -132,7 +132,8 @@ async function wizzPackGeo() {
   return _wizzPackGeo;
 }
 function wizzPackPage(name) { const m = String(name || "").match(/P[aá]gina\s+(\d+)/i); return m ? m[1].padStart(2, "0") : null; }
-// Devuelve { idCarta: [ {id, position, name, status: available|reserved|sold} ] }
+// Devuelve { idCarta: [ {id, position, name, status: available|reserved|auction|sold} ] }
+// Una carta en subasta queda reservada hasta el año 9999, es decir, hasta que la subasta termine.
 async function loadWizzPackItems(cardIds) {
   try {
     const params = new URLSearchParams({ select: "id,card_id,position,name,sold,reserved_until", order: "card_id,position", limit: "1000" });
@@ -140,7 +141,7 @@ async function loadWizzPackItems(cardIds) {
     const res = await fetch(WIZZ_SUPABASE_URL + "/rest/v1/wizz_pack_items?" + params, { headers: WIZZ_HEADERS });
     if (!res.ok) return {};
     const now = Date.now(), out = {};
-    (await res.json()).forEach(r => { (out[r.card_id] = out[r.card_id] || []).push({ id: r.id, position: r.position, name: r.name, status: r.sold ? "sold" : (r.reserved_until && Date.parse(r.reserved_until) > now ? "reserved" : "available") }); });
+    (await res.json()).forEach(r => { (out[r.card_id] = out[r.card_id] || []).push({ id: r.id, position: r.position, name: r.name, status: r.sold ? "sold" : (r.reserved_until && Date.parse(r.reserved_until) > now ? (r.reserved_until.startsWith("9999") ? "auction" : "reserved") : "available") }); });
     return out;
   } catch (e) { return {}; }
 }
@@ -150,6 +151,7 @@ function wizzPackOverlay(items, geo, sel) {
     const st = "left:" + b[0] * 100 + "%;top:" + b[1] * 100 + "%;width:" + b[2] * 100 + "%;height:" + b[3] * 100 + "%";
     if (it.status === "sold") return '<div class="pk-sold" style="' + st + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg><b>VENDIDA</b></div>';
     if (it.status === "reserved") return '<div class="pk-res" style="' + st + '"><b>RESERVADA</b></div>';
+    if (it.status === "auction") return '<a class="pk-res pk-auc" href="subastas.html" style="' + st + '"><b>EN SUBASTA</b></a>';
     return '<div class="pk-box' + (it.id === sel ? " sel" : "") + '" data-pk="' + it.id + '" style="' + st + '"></div>';
   }).join("");
 }
@@ -161,9 +163,9 @@ async function wizzPackZoomSrc(url, items, geo) {
     items.filter(i => i.status !== "available").forEach(it => {
       const b = geo[it.position - 1]; if (!b) return; const x = b[0] * c.width, y = b[1] * c.height, w = b[2] * c.width, h = b[3] * c.height;
       g.fillStyle = "rgba(0,0,0,.3)"; g.fillRect(x, y, w, h);
-      const red = it.status === "sold" ? "#e8302a" : "#c98a00";
+      const red = it.status === "reserved" ? "#c98a00" : "#e8302a";
       if (it.status === "sold") { g.strokeStyle = red; g.lineWidth = w * .05; g.lineCap = "round"; g.beginPath(); g.moveTo(x + w * .06, y + h * .04); g.lineTo(x + w * .94, y + h * .96); g.moveTo(x + w * .94, y + h * .04); g.lineTo(x + w * .06, y + h * .96); g.stroke(); }
-      const t = it.status === "sold" ? "VENDIDA" : "RESERVADA", fs = w * (it.status === "sold" ? .15 : .12);
+      const t = { sold: "VENDIDA", reserved: "RESERVADA", auction: "EN SUBASTA" }[it.status], fs = w * (it.status === "sold" ? .15 : .12);
       g.font = "bold " + fs + "px Arial"; const tw = g.measureText(t).width + fs * .9, th = fs * 1.4, rx = x + w / 2 - tw / 2, ry = y + h / 2 - th / 2, r = fs * .3;
       g.fillStyle = red; g.beginPath(); g.moveTo(rx + r, ry); g.arcTo(rx + tw, ry, rx + tw, ry + th, r); g.arcTo(rx + tw, ry + th, rx, ry + th, r); g.arcTo(rx, ry + th, rx, ry, r); g.arcTo(rx, ry, rx + tw, ry, r); g.fill();
       g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, x + w / 2, y + h / 2 + fs * .04);
@@ -175,7 +177,7 @@ async function wizzPackZoomSrc(url, items, geo) {
 function wizzPicks() { try { return JSON.parse(localStorage.getItem("wizzpicks") || "{}"); } catch (e) { return {}; } }
 function wizzSavePicks(p) { localStorage.setItem("wizzpicks", JSON.stringify(p)); }
 function wizzPickOptions(items, picked) {
-  return '<option value="">— Elige una carta —</option>' + items.map(it => '<option value="' + it.id + '"' + (it.status !== "available" || picked.some(p => p.id === it.id) ? " disabled" : "") + ">" + it.name.replace(/[<>&"]/g, "") + (it.status === "sold" ? " — vendida" : it.status === "reserved" ? " — reservada" : picked.some(p => p.id === it.id) ? " — en tu carrito" : "") + "</option>").join("");
+  return '<option value="">— Elige una carta —</option>' + items.map(it => '<option value="' + it.id + '"' + (it.status !== "available" || picked.some(p => p.id === it.id) ? " disabled" : "") + ">" + it.name.replace(/[<>&"]/g, "") + (it.status === "sold" ? " — vendida" : it.status === "reserved" ? " — reservada" : it.status === "auction" ? " — en subasta" : picked.some(p => p.id === it.id) ? " — en tu carrito" : "") + "</option>").join("");
 }
 
 // Cuenta de cliente: si hay sesión guardada, rellena los datos del pedido (sin cargar supabase-js).
