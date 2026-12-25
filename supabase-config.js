@@ -120,7 +120,7 @@ async function getWizzStockSnapshot(cardIds) {
   css.textContent = ".pk-wrap{position:relative;display:block;height:420px;aspect-ratio:3/4;max-width:100%}.pk-wrap img{width:100%!important;height:100%!important;object-fit:fill!important;padding:0!important;display:block}.pk-wrap.tile{height:auto;width:100%}" +
     ".pk-sold,.pk-res,.pk-box{position:absolute;box-sizing:border-box;border-radius:4px;container-type:inline-size}.pk-sold{background:#0000004d;display:grid;place-items:center;overflow:hidden;pointer-events:none}" +
     ".pk-sold svg{position:absolute;inset:0;width:100%;height:100%}.pk-sold line{stroke:#e8302a;stroke-width:5cqw;stroke-linecap:round;vector-effect:non-scaling-stroke}.pk-sold b,.pk-res b{position:relative;background:#e8302a;color:#fff;font:bold 15cqw Arial,sans-serif;padding:3cqw 5cqw;border-radius:4cqw;letter-spacing:.5px;text-align:center;line-height:1.1}" +
-    ".pk-res{background:#0006;display:grid;place-items:center;pointer-events:none}.pk-res b{background:#c98a00;font-size:12cqw}.pk-auc{pointer-events:auto;text-decoration:none}.pk-auc b{background:#e8302a}.pk-box{pointer-events:none;border:0}.pk-box.sel{border:3px solid #25d9ff;background:#25d9ff33;box-shadow:0 0 14px #25d9ffcc}" +
+    ".pk-res{background:#0006;display:grid;place-items:center;pointer-events:none}.pk-res b{background:#c98a00;font-size:12cqw}.pk-auc{pointer-events:auto;cursor:pointer}.pk-auc b{background:#e8302a}.pk-box{pointer-events:none;border:0}.pk-box.sel{border:3px solid #25d9ff;background:#25d9ff33;box-shadow:0 0 14px #25d9ffcc}" +
     ".pk-pick{margin:14px 0}.pk-pick label{display:block;font-weight:bold;color:#ffd21c;margin-bottom:6px}.pk-pick select,.pk-tile select{width:100%;padding:11px;background:#0b1730;color:#f4f7ff;border:1px solid #25d9ff;font-size:16px}.pk-list{margin-top:8px;font-size:15px;color:#cfe3ff}.pk-list span{display:inline-block;margin:3px 6px 3px 0;padding:4px 8px;background:#075bff44;border:1px solid #25d9ff}.pk-list button{background:none;border:0;color:#ff8a8a;cursor:pointer;font-size:16px}" +
     ".pk-tile{margin-top:6px}@media(max-width:700px){.pk-wrap{height:320px}.pk-wrap.tile{height:auto}}";
   document.head.appendChild(css);
@@ -151,10 +151,12 @@ function wizzPackOverlay(items, geo, sel) {
     const st = "left:" + b[0] * 100 + "%;top:" + b[1] * 100 + "%;width:" + b[2] * 100 + "%;height:" + b[3] * 100 + "%";
     if (it.status === "sold") return '<div class="pk-sold" style="' + st + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg><b>VENDIDA</b></div>';
     if (it.status === "reserved") return '<div class="pk-res" style="' + st + '"><b>RESERVADA</b></div>';
-    if (it.status === "auction") return '<a class="pk-res pk-auc" href="subastas.html" style="' + st + '"><b>EN SUBASTA</b></a>';
+    if (it.status === "auction") return '<div class="pk-res pk-auc" style="' + st + '"><b>EN SUBASTA</b></div>';
     return '<div class="pk-box' + (it.id === sel ? " sel" : "") + '" data-pk="' + it.id + '" style="' + st + '"></div>';
   }).join("");
 }
+// Una carta "en subasta" lleva a la página de subastas, aunque esté dentro de otro enlace o de la foto ampliable.
+document.addEventListener("click", e => { if (e.target.closest(".pk-auc")) { e.preventDefault(); e.stopPropagation(); location.href = "subastas.html"; } }, true);
 // Imagen ampliada con las cartas vendidas tachadas (si el navegador no deja dibujarla, se usa la foto normal).
 async function wizzPackZoomSrc(url, items, geo) {
   try {
