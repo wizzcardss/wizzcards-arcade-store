@@ -4,7 +4,7 @@ import nodemailer from "npm:nodemailer@6.9.16";
 
 // Pago con Mercado Pago (Checkout Pro).
 //   POST {action:"config"}            -> { enabled, feePct }
-//   POST {action:"create", ...pedido}  -> crea el pedido (reserva stock) y la preferencia en Mercado Pago; devuelve { payment_url, order }
+//   POST {action:"create", ...pedido}  -> crea el pedido (reserva stock por 24 horas) y la preferencia en Mercado Pago; devuelve { payment_url, order }
 //   POST {action:"status", order}      -> { status, order_number } (busca el pago en Mercado Pago si sigue pendiente)
 //   POST ?notify=1 (webhook de MP)     -> id de pago -> GET /v1/payments/{id} -> marca pagado o anula
 //   GET ?return=1&order=… (el cliente vuelve de MP) -> revisa el pago y redirige a pago.html
@@ -231,7 +231,7 @@ Deno.serve(async (req: Request) => {
     notification_url: fn + "?notify=1",
     statement_descriptor: "WIZZCARDS",
     expires: true,
-    expiration_date_to: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+    expiration_date_to: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
     payment_methods: { installments: 1 },
     metadata: { pedido: order.order_number, telefono: phone },
   }, order.order_id);
