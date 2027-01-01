@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050914"><title>ERP | WizzCards</title><link rel="icon" href="favicon.ico">
+<style>
+:root{--bg:#050914;--card:#0c1a30;--deep:#071225;--blue:#075bff;--cyan:#25d9ff;--gold:#ffd21c;--white:#f4f7ff;--muted:#aab9d2;--line:#1e4b91;--ok:#7dffb7;--bad:#ff8b8b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102d65,transparent 55%),var(--bg);color:var(--white);font:16px Arial,sans-serif}
+.wrap{max-width:1100px;margin:20px auto 60px;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:3px}.brand small{display:block;color:var(--gold);font-size:11px;margin-top:6px}a{color:var(--cyan)}
+.hidden{display:none!important}h1{font-size:20px;margin:0}h2{font-size:17px;margin:28px 0 10px}.mut{color:var(--muted);font-size:14px;line-height:1.5}
+.panel{margin-top:20px;padding:20px;background:var(--card);border:1px solid var(--line);max-width:440px}
+label{display:block;margin:12px 0 0;color:#dce8fa;font-size:14px}
+input,select,textarea{width:100%;margin-top:5px;padding:10px;background:var(--deep);color:#fff;border:1px solid var(--line);border-radius:5px;font:inherit;min-height:42px}
+input[type=date]{color-scheme:dark}input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--blue)}
+button{cursor:pointer;min-height:42px;padding:9px 14px;background:var(--blue);color:#fff;border:1px solid var(--cyan);border-radius:4px;font:inherit;font-weight:bold}
+button.ghost{background:transparent;border-color:var(--line)}button.danger{background:transparent;border-color:var(--bad);color:var(--bad)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);margin-top:18px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);padding:10px 4px}.tabs button[aria-selected=true]{color:#fff;border-color:var(--gold)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}.bar>input,.bar>select{margin:0;flex:1;min-width:150px}.bar .sp{flex:1}
+.hero{margin-top:18px;padding:20px;background:var(--card);border:1px solid var(--line)}.hero .n{font-size:40px;font-weight:900;margin:4px 0;font-variant-numeric:tabular-nums}
+.sum{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:12px 0 0;max-width:440px;font-size:15px}.sum dt{color:var(--muted)}.sum dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border:1px solid var(--line);background:var(--card)}.stats div{padding:14px 16px;border-right:1px solid #1e4b9166}.stats div:last-child{border:0}
+.stats b{display:block;font-size:22px;margin:3px 0;font-variant-numeric:tabular-nums}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th{color:var(--muted);font-weight:normal;font-size:13px;text-align:right;padding:8px}td{text-align:right;padding:9px 8px;border-top:1px solid #1e4b9166;font-variant-numeric:tabular-nums;white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}.buy td:first-child{white-space:normal;overflow-wrap:anywhere}.buy td:last-child,.buy th:last-child{padding-right:0}.buy tfoot td{font-weight:bold;border-top:2px solid var(--line)}
+.it{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 14px;align-items:center;padding:13px 0;border-top:1px solid #1e4b9166}.it.nosel{grid-template-columns:1fr auto auto}.it .pick{margin:0;padding:10px 4px 10px 0}
+.it b{font-size:16px;line-height:1.35;overflow-wrap:anywhere}.num{text-align:right;font-variant-numeric:tabular-nums;min-width:120px}.num strong{font-size:18px;display:block}.acts{display:flex;gap:8px}
+.tag{display:inline-block;font-size:12px;font-weight:bold;padding:2px 7px;border-radius:3px;margin:5px 5px 0 0;background:#23406f;color:#d6e6ff}.tag.ok{background:#0f4d2c}.tag.wait{background:#4d3a0f;color:#ffd77d}.tag.bad{background:#4d1313;color:#ffb3b3}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;align-items:start}.ch>figure{margin:0;padding:16px;background:var(--card);border:1px solid var(--line);min-width:0}.ch .w{grid-column:1/-1}figcaption b{display:block;font-size:17px}figcaption{margin-bottom:14px}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:6px 0;font-size:14px}.hb span{overflow-wrap:anywhere}.hb em{white-space:nowrap}.hb em{font-style:normal;font-variant-numeric:tabular-nums}.hb small{color:var(--muted);font-size:13px}.hb i{grid-column:1/-1;height:10px}.hb i::before{content:"";display:block;height:100%;width:var(--p);min-width:2px;background:#4f93ff;border-radius:0 4px 4px 0}
+.tip{margin:14px 0 0;padding:10px 12px;background:var(--deep);font-size:14px;line-height:1.5}.tip b{color:var(--gold)}.vb{display:flex;align-items:flex-end;gap:8px;height:210px}.vb div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}.vb i{width:100%;max-width:44px;margin:4px 0 0;background:#4f93ff;border-radius:4px 4px 0 0}.vb small{color:var(--muted);font-size:12px;margin-top:6px;white-space:nowrap;border-top:1px solid var(--line);width:calc(100% + 8px);text-align:center;padding-top:5px}
+.multi{position:sticky;bottom:0;background:#123a7a;border:1px solid var(--cyan);padding:10px 14px;z-index:2}
+dialog{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;background:#0d172a;color:#fff;border:1px solid var(--cyan);padding:20px}dialog::backdrop{background:#000a}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:end}.g .w{grid-column:1/-1}.chk{display:flex;align-items:center;gap:10px;min-height:42px}
+.note{margin:12px 0 0;padding:10px 12px;background:var(--deep);font-size:14px;line-height:1.5;min-height:40px}.note button{min-height:0;padding:3px 8px;font-size:13px}.err{color:var(--bad)}.end{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.end .sp{flex:1}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0f4d2c;color:#fff;padding:12px 18px;border-radius:5px;z-index:5;max-width:90vw}#toast.err{background:#7d1212;color:#fff}
+@media(max-width:700px){#period,#q{flex-basis:100%!important}.bar [data-new]{flex:1}.it{grid-template-columns:auto 1fr}.it.nosel{grid-template-columns:1fr}.num{grid-column:1/-1;text-align:left;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.acts{grid-column:1/-1}.acts button{flex:1}.hero .n{font-size:34px}.stats{grid-template-columns:1fr 1fr}.stats div{border-bottom:1px solid #1e4b9166}.buy{font-size:14px}.buy td,.buy th{padding-inline:5px}.tabs{margin-inline:-8px}.tabs button{font-size:13px;padding-inline:0}.ch{grid-template-columns:1fr}}
+</style></head><body><main class="wrap">
+<div class="top"><div class="brand">WIZZCARDS<small>ERP · SOLO ADMINISTRADOR</small></div><div class="bar" style="margin:0"><a href="index.html">Ir a la tienda ↗</a><button class="ghost" id="out">Salir</button></div></div>
+
+<section class="panel" id="login"><h1>Acceso administrador</h1>
+<form id="lf"><label>Correo<input id="le" type="email" required autocomplete="username"></label><label>Contraseña<input id="lp" type="password" required autocomplete="current-password"></label><div class="end"><button>Entrar</button></div></form><p class="mut" id="ls" role="status"></p></section>
+
+<div id="main" class="hidden">
+<div class="tabs" role="tablist"><button role="tab" data-tab="resumen">Resumen</button><button role="tab" data-tab="cartas">Cartas</button><button role="tab" data-tab="ventas">Ventas</button><button role="tab" data-tab="gastos">Gastos</button><button role="tab" data-tab="graficos">Gráficos</button></div>
+
+<section id="t-resumen">
+<div class="bar"><select id="period" aria-label="Período"></select><button data-new="sale">+ Venta</button><button class="ghost" data-new="card">+ Carta</button><button class="ghost" data-new="exp">+ Gasto</button></div>
+<div id="sumary"></div></section>
+
+<section id="t-cartas" class="hidden">
+<div class="bar"><input id="q" type="search" placeholder="Buscar carta, por ejemplo Messi" aria-label="Buscar carta"><select id="filter" aria-label="Mostrar"></select><select id="order" aria-label="Orden"><option value="llega">Por fecha de llegada</option><option value="precio">Precio más alto</option><option value="ganancia">Mayor ganancia</option><option value="nombre">Nombre</option></select></div>
+<div class="bar"><span class="mut" id="ccount"></span><span class="sp"></span><button class="ghost" id="csv">Descargar Excel (CSV)</button><button data-new="card">+ Carta</button></div>
+<div id="clist"></div>
+<div class="multi bar hidden" id="multi"><b id="mcount"></b><span class="sp"></span><button id="mrec">Marcar recibidas</button><button id="mship">Repartir envío</button><button class="ghost" id="mclear">Quitar selección</button></div></section>
+
+<section id="t-ventas" class="hidden"><div class="bar"><h1>Ventas</h1><span class="sp"></span><button data-new="sale">+ Venta</button></div><div id="slist"></div></section>
+<section id="t-gastos" class="hidden"><div class="bar"><h1>Gastos</h1><span class="sp"></span><button data-new="exp">+ Gasto</button></div><p class="mut">Envíos a clientes, toploaders, comisiones, cajas para abrir. El envío de tus compras a Chile se carga en Cartas, con “Repartir envío”, para que entre al costo de cada una.</p><div id="elist"></div></section>
+<section id="t-graficos" class="hidden"><div id="charts"></div></section>
+</div></main>
+
+<dialog id="d-card"><form id="f-card" method="dialog"><h1 id="card-h"></h1>
+<label>Carta<input name="name" required maxlength="200" placeholder="Messi – Prizm Mundial 2026"></label><label>Colección<input name="collection" maxlength="120" list="cols"></label><datalist id="cols"></datalist>
+<div class="g"><label>Para<select name="purpose"><option value="venta">Vender</option><option value="coleccion">Mi colección</option><option value="regalo">Regalo</option></select></label><label>Estado<select name="ship_status"><option value="recibida">Recibida</option><option value="en_camino">En camino</option><option value="pagada">Pagada, sin despachar</option><option value="pago_pendiente">Pago pendiente</option></select></label>
+<label>Costo en pesos<input name="cost_clp" inputmode="numeric" data-money></label><label>Envío a Chile<input name="shipping_clp" inputmode="numeric" data-money placeholder="0"></label>
+<label class="w">Mi precio de venta<input name="price_clp" inputmode="numeric" data-money></label></div>
+<div class="note" id="card-n"></div>
+<div class="g"><label>Comprada<input name="bought_at" type="date"></label><label>Dónde<input name="source" maxlength="60" placeholder="eBay"></label><label>Llega desde<input name="arrives_from" type="date"></label><label>Llega hasta<input name="arrives_to" type="date"></label>
+<label class="w chk"><input name="is_listed" type="checkbox"> Ya está publicada a la venta</label><label class="w">Notas<textarea name="notes" rows="2" maxlength="1000"></textarea></label></div>
+<p class="mut err" data-err role="alert"></p><div class="end"><button type="submit">Guardar</button><button type="button" class="ghost" data-close>Cancelar</button><span class="sp"></span><button type="button" class="danger" id="card-del">Eliminar</button></div></form></dialog>
+
+<dialog id="d-sale"><form id="f-sale" method="dialog"><h1 id="sale-h"></h1>
+<div class="g" id="sale-free"><label class="w">Elige una carta de tu lista<select name="card_id"></select></label><label class="w" data-free>Qué vendiste<input name="name" maxlength="200" placeholder="Lote 10 cartas Adrenalyn 2019"></label><label class="w" data-cost>Cuánto te costó (si lo sabes)<input name="cost_clp" inputmode="numeric" data-money></label></div>
+<div class="g"><label>Precio de venta<input name="sold_price_clp" inputmode="numeric" data-money required></label><label>Fecha<input name="sold_at" type="date" required></label>
+<label>Por dónde<select name="sold_channel"><option value="">Sin indicar</option><option>Instagram</option><option>Marketplace</option><option>WhatsApp</option><option>Web</option><option>Subasta</option><option>En persona</option><option>Otro</option></select></label><label>Comisión<input name="sold_fee_clp" inputmode="numeric" data-money placeholder="0"></label>
+<label class="w">Comprador (opcional)<input name="buyer" maxlength="100"></label></div>
+<div class="note" id="sale-n"></div><p class="mut err" data-err role="alert"></p><div class="end"><button type="submit">Guardar venta</button><button type="button" class="ghost" data-close>Cancelar</button></div></form></dialog>
+
+<dialog id="d-exp"><form id="f-exp" method="dialog"><h1 id="exp-h"></h1>
+<div class="g"><label>Monto<input name="amount_clp" inputmode="numeric" data-money required></label><label>Fecha<input name="movement_date" type="date" required></label><label class="w">Tipo<select name="category"><option>Envío a cliente</option><option>Toploaders y fundas</option><option>Cajas y sobres</option><option>Comisión</option><option>Publicidad y videos</option><option>Otro</option></select></label><label class="w">Detalle<input name="description" required maxlength="200" placeholder="50 toploaders"></label></div>
+<p class="mut err" data-err role="alert"></p><div class="end"><button type="submit">Guardar</button><button type="button" class="ghost" data-close>Cancelar</button><span class="sp"></span><button type="button" class="danger" id="exp-del">Eliminar</button></div></form></dialog>
+
+<dialog id="d-ship"><form id="f-ship" method="dialog"><h1>Repartir envío a Chile</h1><p class="mut" id="ship-t"></p><label>Total que pagaste<input name="total" inputmode="numeric" data-money required></label><div class="note" id="ship-n"></div><p class="mut err" data-err role="alert"></p><div class="end"><button type="submit">Repartir</button><button type="button" class="ghost" data-close>Cancelar</button></div></form></dialog>
+<div id="toast" class="hidden" role="status"></div>
+
+<!--DATOS-->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=20261230"></script>
+<script>
+const client = window.supabase.createClient(WIZZ_SUPABASE_URL, WIZZ_SUPABASE_PUBLISHABLE_KEY);
+const must = r => { if (r.error) throw new Error(r.error.message); return r.data; };
+const db = {
+  async admin() { const { data } = await client.auth.getSession(); return data.session ? must(await client.rpc('is_wizz_admin')) : null; }, // null: sin sesión
+  async login(email, password) { return !(await client.auth.signInWithPassword({ email, password })).error; },
+  logout: () => client.auth.signOut(),
+  async list(table) { // de a 1.000, que es el máximo por consulta
+    const all = []; for (let i = 0; ; i += 1000) { const d = must(await client.from(table).select('*').order('created_at').order('id').range(i, i + 999)); all.push(...d); if (d.length < 1000) return all; }
+  },
+  insert: async (table, row) => must(await client.from(table).insert(row).select().single()),
+  update: async (table, ids, patch) => must(await client.from(table).update(patch).in('id', ids).select()),
+  remove: async (table, id) => must(await client.from(table).delete().eq('id', id).select().single()),
+  store: async () => { must(await client.rpc('wizz_erp_sync_sales')); return must(await client.rpc('wizz_erp_store_stock')); }, // primero copia las ventas nuevas de la tienda
+  split: async (ids, total) => must(await client.rpc('wizz_erp_split_shipping', { p_ids: ids, p_total: total }))
+};
+</script>
+<!--FIN DATOS-->
+<script>
+const CARDS = 'finance_cards', CASH = 'finance_cash_movements';
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clp = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL', { useGrouping: 'always' });
+const sign = n => `<span class="${n < 0 ? 'bad' : 'ok'}">${clp(n)}</span>`;
+const digits = v => { const s = String(v ?? '').replace(/\D/g, ''); return s ? Number(s) : null; };
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const today = () => new Date().toLocaleDateString('sv');
+const day = d => d ? new Date(d + 'T12:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }) : '';
+const month = m => { const t = new Date(m + '-15T12:00').toLocaleDateString('es-CL', { month: 'long', year: 'numeric' }); return t[0].toUpperCase() + t.slice(1); };
+const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const SHIP = { pago_pendiente: ['Pago pendiente', 'bad'], pagada: ['Sin despachar', 'wait'], en_camino: ['En camino', ''], recibida: ['Recibida', 'ok'] };
+const FILTERS = { todas: ['Todo el inventario', () => true], venta: ['Por vender', c => c.purpose === 'venta' && !c.sold_at], tienda: ['En la tienda', c => c.store], transito: ['Por llegar', c => c.ship_status !== 'recibida'], sinprecio: ['Por vender sin precio', c => c.purpose === 'venta' && !c.sold_at && !c.price_clp], vendida: ['Vendidas', c => c.sold_at], coleccion: ['Mi colección', c => c.purpose === 'coleccion' && !c.sold_at], regalo: ['Regalos', c => c.purpose === 'regalo'] };
+let cards = [], store = [], exps = [], picked = new Set(), editing = null, tab = 'resumen', limit = 40;
+
+const all = () => cards.concat(store); // store: lo disponible en la tienda, solo lectura
+const units = c => c.units || 1, nUnits = a => sum(a, units), plural = (n, a, b) => `${n.toLocaleString('es-CL', { useGrouping: 'always' })} ${n === 1 ? a : b}`;
+const arrives = c => { const a = c.arrives_from, b = c.arrives_to; if (!b) return ''; const last = new Date(+b.slice(0, 4), +b.slice(5, 7), 0).getDate(); return a && a.endsWith('-01') && a.slice(0, 7) === b.slice(0, 7) && +b.slice(8) === last ? 'en ' + new Date(b + 'T12:00').toLocaleDateString('es-CL', { month: 'long' }) : 'hasta el ' + day(b); };
+const known = c => c.cost_clp != null;
+const cost = c => (c.cost_clp || 0) + c.shipping_clp;
+const profit = c => c.sold_price_clp - c.sold_fee_clp - cost(c);
+const expected = c => c.price_clp - cost(c);
+const up100 = n => Math.ceil(n / 100) * 100;
+
+function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), err ? 6000 : 2500); }
+
+// ---- Acceso ----
+async function start() {
+  const ok = await db.admin(); if (ok === null) return;
+  if (!ok) { $('ls').textContent = 'Esta cuenta no es de administrador.'; return; }
+  const st = await db.store(), [c, m] = await Promise.all([db.list(CARDS), db.list(CASH)]);
+  store = st.map(x => ({ ...x, id: 's' + x.card_id, store: true, purpose: 'venta', ship_status: 'recibida', is_listed: x.is_published, shipping_clp: 0, cost_clp: null }));
+  cards = c; exps = m.filter(x => x.movement_type === 'expense');
+  $('login').classList.add('hidden'); $('main').classList.remove('hidden'); $('ls').textContent = ''; draw();
+}
+const boot = () => start().catch(e => { $('ls').textContent = 'No se pudo cargar: ' + e.message; });
+$('lf').addEventListener('submit', async e => { e.preventDefault(); $('ls').textContent = 'Entrando…'; if (!(await db.login($('le').value.trim(), $('lp').value))) { $('ls').textContent = 'Correo o contraseña incorrectos.'; return; } boot(); });
+$('out').onclick = async () => { await db.logout(); location.reload(); };
+
+// ---- Dibujo ----
+function draw() {
+  for (const b of document.querySelectorAll('[data-tab]')) { b.setAttribute('aria-selected', b.dataset.tab === tab); $('t-' + b.dataset.tab).classList.toggle('hidden', b.dataset.tab !== tab); }
+  ({ resumen: drawSummary, cartas: drawCards, ventas: drawSales, gastos: drawExps, graficos: drawCharts })[tab]();
+}
+const months = () => [...new Set([...cards.flatMap(c => [c.bought_at, c.sold_at]), ...exps.map(x => x.movement_date), today()].filter(Boolean).map(d => d.slice(0, 7)))].sort().reverse();
+function totals(m) {
+  const inM = d => d && (!m || d.startsWith(m));
+  const sold = cards.filter(c => inM(c.sold_at)), bought = cards.filter(c => inM(c.bought_at));
+  return { sold, bought, income: sum(sold, c => c.sold_price_clp), fees: sum(sold, c => c.sold_fee_clp), soldCost: sum(sold, cost), noCost: sum(sold.filter(c => !known(c)), c => c.sold_price_clp - c.sold_fee_clp), exp: sum(exps.filter(x => inM(x.movement_date)), x => x.amount_clp), buy: p => sum(bought.filter(c => c.purpose === p), cost) };
+}
+const netOf = t => t.income - t.fees - t.noCost - t.soldCost - t.exp; // las ventas sin costo anotado no cuentan como ganancia
+function drawAbroad(bought) { // compra, venta y ganancia de cada carta comprada afuera
+  const v = bought.filter(c => c.purpose === 'venta' && known(c)), price = c => c.sold_at ? c.sold_price_clp - c.sold_fee_clp : c.price_clp, ok = v.filter(c => price(c) != null), gain = c => price(c) - cost(c);
+  const own = bought.filter(c => c.purpose !== 'venta' && known(c)), by = [...v].sort((a, b) => (price(b) || 0) - (price(a) || 0) || a.name.localeCompare(b.name));
+  if (!v.length && !own.length) return '';
+  return `<h2>Compradas afuera para vender</h2><div class="stats"><div><span class="mut">Precio de compra</span><b>${clp(sum(v, cost))}</b><span class="mut">${plural(v.length, 'carta', 'cartas')}</span></div><div><span class="mut">Precio de venta</span><b>${clp(sum(ok, price))}</b></div><div><span class="mut">Ganancia</span><b>${sign(sum(ok, gain))}</b><span class="mut">Venta menos compra</span></div></div>
+  <table class="buy"><thead><tr><th>Carta</th><th>Compra</th><th>Venta</th><th>Ganancia</th></tr></thead><tbody>${by.map(c => `<tr><td>${esc(c.name)}${c.sold_at ? ' <span class="tag ok">Vendida</span>' : ''}</td><td>${clp(cost(c))}</td><td>${price(c) == null ? 'Sin precio' : clp(price(c))}</td><td>${price(c) == null ? '' : sign(gain(c))}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${clp(sum(v, cost))}</td><td>${clp(sum(ok, price))}</td><td>${sign(sum(ok, gain))}</td></tr></tfoot></table>
+  ${own.length ? `<h2>Compradas afuera que no se venden</h2><table class="buy"><thead><tr><th>Carta</th><th>Compra</th></tr></thead><tbody>${own.map(c => `<tr><td>${esc(c.name)} <span class="tag">${c.purpose === 'regalo' ? 'Regalo' : 'Mi colección'}</span></td><td>${clp(cost(c))}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${clp(sum(own, cost))}</td></tr></tfoot></table>` : ''}`;
+}
+function drawSummary() {
+  const sel = $('period').value, ms = months();
+  $('period').innerHTML = '<option value="">Todo</option>' + ms.map(m => `<option value="${m}">${month(m)}</option>`).join(''); $('period').value = ms.includes(sel) ? sel : '';
+  const t = totals($('period').value), net = netOf(t), unknown = t.sold.filter(c => !known(c)).length;
+  const stock = all().filter(FILTERS.venta[1]), priced = stock.filter(c => c.price_clp), mine = priced.filter(known), noPrice = nUnits(stock) - nUnits(priced), coming = cards.filter(FILTERS.transito[1]).sort((a, b) => (a.arrives_to || '9').localeCompare(b.arrives_to || '9'));
+  $('sumary').innerHTML = `<div class="hero"><div class="mut">Ganancia real</div><div class="n ${net < 0 ? 'bad' : 'ok'}">${clp(net)}</div>
+  <dl class="sum"><dt>Vendido (${t.sold.length} ${t.sold.length === 1 ? 'venta' : 'ventas'})</dt><dd>${clp(t.income)}</dd>${unknown ? `<dt>Vendido sin costo anotado (${unknown})</dt><dd>${clp(-t.noCost)}</dd>` : ''}<dt>Costo de lo vendido</dt><dd>${clp(-t.soldCost)}</dd><dt>Comisiones</dt><dd>${clp(-t.fees)}</dd><dt>Gastos</dt><dd>${clp(-t.exp)}</dd></dl>
+  ${unknown ? `<p class="mut">Esas ${unknown} ventas no suman ganancia hasta que anotes cuánto te costó cada carta. Hazlo en Ventas, con “Editar”.</p>` : ''}</div>
+  <h2>Por vender hoy</h2><div class="stats"><div><span class="mut">Cartas</span><b>${nUnits(stock).toLocaleString('es-CL')}</b><span class="mut">${noPrice ? noPrice + ' sin precio' : 'Todas con precio'}</span></div><div><span class="mut">Valen a tu precio</span><b>${clp(sum(priced, c => c.price_clp * units(c)))}</b></div><div><span class="mut">En la tienda</span><b>${clp(sum(priced.filter(c => c.store), c => c.price_clp * units(c)))}</b><span class="mut">${plural(nUnits(store), 'carta', 'cartas')}</span></div><div><span class="mut">Compradas afuera</span><b>${clp(sum(priced.filter(c => !c.store), c => c.price_clp))}</b><span class="mut">${plural(stock.filter(c => !c.store).length, 'carta', 'cartas')}, detalle abajo</span></div></div>
+  ${drawAbroad(t.bought)}
+  <h2>Mes a mes</h2><div class="scroll"><table><thead><tr><th>Mes</th><th>Comprado para vender</th><th>Vendido</th><th>Gastos</th><th>Ganancia real</th></tr></thead><tbody>${ms.map(m => { const x = totals(m); return `<tr><td>${month(m)}</td><td>${clp(x.buy('venta'))}</td><td>${clp(x.income)}</td><td>${clp(x.exp)}</td><td>${sign(netOf(x))}</td></tr>`; }).join('')}</tbody></table></div>
+  <h2>Próximas en llegar</h2>${coming.length ? `<div class="scroll"><table><tbody>${coming.slice(0, 6).map(c => `<tr><td style="white-space:normal">${esc(c.name)}</td><td>${arrives(c) || 'sin fecha'}</td></tr>`).join('')}</tbody></table></div><p class="mut">${coming.length} en total.</p>` : '<p class="mut">No hay cartas en camino.</p>'}`;
+}
+function shownCards() {
+  const q = norm($('q').value), f = FILTERS[$('filter').value][1], o = $('order').value;
+  const by = { llega: (a, b) => (a.arrives_to || '9').localeCompare(b.arrives_to || '9') || a.name.localeCompare(b.name), precio: (a, b) => (b.price_clp || 0) - (a.price_clp || 0), ganancia: (a, b) => (b.price_clp && known(b) ? expected(b) : -1e9) - (a.price_clp && known(a) ? expected(a) : -1e9), nombre: (a, b) => a.name.localeCompare(b.name) };
+  return all().filter(c => f(c) && (!q || norm([c.name, c.collection, c.detail, c.source, c.seller, c.buyer, c.notes].join(' ')).includes(q))).sort(by[o]);
+}
+function drawCards() {
+  const keep = $('filter').value || 'todas';
+  $('filter').innerHTML = Object.entries(FILTERS).map(([k, [n, f]]) => `<option value="${k}">${n} (${nUnits(all().filter(f))})</option>`).join(''); $('filter').value = keep;
+  const v = shownCards(); picked = new Set([...picked].filter(id => cards.some(c => c.id === id)));
+  $('ccount').textContent = plural(nUnits(v), 'carta', 'cartas');
+  $('clist').innerHTML = v.slice(0, limit).map(c => {
+    if (c.store) return `<article class="it"><span class="pick" style="width:24px"></span><div><b>${esc(c.name)}</b><div class="mut">${esc(c.detail || c.collection)}</div><span class="tag ok">En la tienda</span>${c.units > 1 ? `<span class="tag">${c.units} unidades</span>` : ''}${c.is_listed ? '' : '<span class="tag wait">Sin publicar</span>'}</div><div class="num">${c.price_clp ? `<strong>${clp(c.price_clp)}</strong>${c.units > 1 ? '<span class="mut">cada una</span>' : ''}` : '<strong>Sin precio</strong>'}</div><div class="acts">${c.is_listed ? `<a href="product.html?id=${esc(c.card_id)}" target="_blank" rel="noopener">Ver en la tienda</a>` : ''}</div></article>`;
+    const s = SHIP[c.ship_status], forSale = c.purpose === 'venta' && !c.sold_at;
+    const right = c.sold_at ? `<strong>${clp(c.sold_price_clp)}</strong><span class="mut">Ganaste ${known(c) ? sign(profit(c)) : 'sin costo anotado'}</span>` : !forSale ? `<span class="mut">Costó</span><strong>${known(c) ? clp(cost(c)) : '—'}</strong>` : c.price_clp ? `<strong>${clp(c.price_clp)}</strong><span class="mut">Ganas ${known(c) ? sign(expected(c)) : 'sin costo anotado'}</span>` : '<strong>Sin precio</strong>';
+    return `<article class="it"><label class="pick"><input type="checkbox" data-pick="${c.id}" ${picked.has(c.id) ? 'checked' : ''} aria-label="Seleccionar ${esc(c.name)}"></label><div><b>${esc(c.name)}</b><div class="mut">Costó ${known(c) ? clp(cost(c)) : 'sin anotar'}${c.ship_status !== 'recibida' && c.arrives_to ? ` · Llega ${arrives(c)}` : ''}</div>
+    <span class="tag ${s[1]}">${s[0]}</span>${c.purpose === 'coleccion' ? '<span class="tag">Mi colección</span>' : c.purpose === 'regalo' ? '<span class="tag">Regalo</span>' : ''}${c.sold_at ? '<span class="tag ok">Vendida</span>' : c.is_listed ? '<span class="tag">Publicada</span>' : ''}</div>
+    <div class="num">${right}</div><div class="acts">${forSale ? `<button data-sell="${c.id}">Vender</button>` : ''}<button class="ghost" data-edit="${c.id}">Editar</button></div></article>`;
+  }).join('') || '<p class="mut">No hay cartas con ese filtro.</p>';
+  if (v.length > limit) $('clist').insertAdjacentHTML('beforeend', `<div class="end"><button class="ghost" data-more>Ver más (quedan ${v.length - limit})</button></div>`);
+  drawPicked();
+}
+function drawPicked() { $('multi').classList.toggle('hidden', !picked.size); $('mcount').textContent = picked.size + (picked.size === 1 ? ' seleccionada' : ' seleccionadas'); }
+function drawSales() {
+  const v = cards.filter(c => c.sold_at).sort((a, b) => b.sold_at.localeCompare(a.sold_at));
+  $('slist').innerHTML = (v.length ? `<p class="mut">${v.length} ${v.length === 1 ? 'venta' : 'ventas'} por ${clp(sum(v, c => c.sold_price_clp))}</p>` : '') + (v.map(c => `<article class="it nosel"><div><b>${esc(c.name)}</b><div class="mut">${[day(c.sold_at), c.sold_channel, c.buyer].filter(Boolean).map(esc).join(' · ')}</div>${c.ship_status !== 'recibida' ? `<span class="tag wait">Aún no la tienes para entregar</span>` : ''}${c.store_key ? '<span class="tag">Vendida en la tienda</span>' : ''}${c.notes && c.store_key ? '<span class="tag wait">Fecha aproximada</span>' : ''}</div><div class="num"><strong>${clp(c.sold_price_clp)}</strong><span class="mut">Ganaste ${known(c) ? sign(profit(c)) : 'sin costo anotado'}</span></div><div class="acts"><button class="ghost" data-sell="${c.id}">Editar</button>${c.store_key ? '' : `<button class="danger" data-undo="${c.id}">Anular</button>`}</div></article>`).join('') || '<p class="mut">Todavía no hay ventas. Anota la primera con “+ Venta”.</p>');
+}
+function drawExps() {
+  const v = [...exps].sort((a, b) => b.movement_date.localeCompare(a.movement_date));
+  $('elist').innerHTML = (v.length ? `<p class="mut">Total ${clp(sum(v, x => x.amount_clp))}</p>` : '') + (v.map(x => `<article class="it nosel"><div><b>${esc(x.description)}</b><div class="mut">${day(x.movement_date)} · ${esc(x.category || 'Otro')}</div></div><div class="num"><strong>${clp(x.amount_clp)}</strong></div><div class="acts"><button class="ghost" data-exp="${x.id}">Editar</button></div></article>`).join('') || '<p class="mut">Todavía no hay gastos anotados.</p>');
+}
+
+// ---- Gráficos ----
+const group = (a, key, val) => { const m = new Map(); for (const x of a) { const k = key(x) || 'Sin colección', o = m.get(k) || { k, v: 0, n: 0 }; o.v += val(x); o.n += units(x); m.set(k, o); } return [...m.values()].sort((x, y) => y.v - x.v); };
+const biggest = (g, n) => g.length <= n + 1 ? g : [...g.slice(0, n), g.slice(n).reduce((o, x) => ({ ...o, v: o.v + x.v, n: o.n + x.n }), { k: `Otras ${g.length - n} colecciones`, v: 0, n: 0 })];
+function hbars(rows, fmt, extra) { const mx = Math.max(1, ...rows.map(r => r.v)); return rows.map(r => `<div class="hb" title="${esc(r.k)}"><span>${esc(r.k)}</span><em>${fmt(r.v)} ${extra ? `<small>${extra(r)}</small>` : ''}</em><i style="--p:${r.v / mx * 100}%"></i></div>`).join(''); }
+const monday = d => { const t = new Date(d + 'T12:00'); t.setDate(t.getDate() - (t.getDay() + 6) % 7); return t.toLocaleDateString('sv'); };
+function weeks(sold, n) { // las últimas n semanas, también las que no tuvieron ventas
+  const t = new Date(monday(today()) + 'T12:00'), out = [];
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(t); d.setDate(d.getDate() - 7 * i); const k = d.toLocaleDateString('sv'), v = sold.filter(c => monday(c.sold_at) === k); out.push({ k, v: sum(v, c => c.sold_price_clp), n: v.length }); }
+  return out;
+}
+const fig = (title, sub, body, tip, wide) => `<figure ${wide ? 'class="w"' : ''}><figcaption><b>${title}</b><span class="mut">${sub}</span></figcaption>${body}${tip ? `<p class="tip"><b>Sugerencia:</b> ${tip}</p>` : ''}</figure>`;
+function drawCharts() {
+  const sold = cards.filter(c => c.sold_at), stock = all().filter(FILTERS.venta[1]), n = x => plural(x.n, 'carta', 'cartas'), val = c => (c.price_clp || 0) * units(c);
+  const wk = weeks(sold, 8), mx = Math.max(1, ...wk.map(w => w.v)), old = sold.length - sum(wk, w => w.n);
+  const state = [['Disponibles en la tienda', store.filter(c => c.is_listed)], ['En la tienda sin publicar', store.filter(c => !c.is_listed)], ['Compradas afuera, por vender', cards.filter(FILTERS.venta[1])], ['Vendidas', sold], ['Mi colección y regalos', cards.filter(c => c.purpose !== 'venta' && !c.sold_at)]].map(([k, a]) => ({ k, v: nUnits(a) }));
+  const inRange = (c, a, b) => c.price_clp > a && c.price_clp <= b;
+  const ranges = [['$1.000 o menos', 0, 1000], ['$1.001 a $3.000', 1000, 3000], ['$3.001 a $5.000', 3000, 5000], ['$5.001 a $10.000', 5000, 10000], ['Más de $10.000', 10000, Infinity]].map(([k, a, b]) => {
+    const left = stock.filter(c => inRange(c, a, b)), gone = sold.filter(c => inRange({ price_clp: c.price_clp || c.sold_price_clp }, a, b)).length, n = nUnits(left), ready = nUnits(left.filter(c => c.ship_status === 'recibida')); // lo que aún viene en camino no cuenta como no vendido
+    return { k, n, gone, worth: sum(left, val), ready, rate: gone + ready ? gone / (gone + ready) * 100 : 0 };
+  });
+  const channels = group(sold, c => c.sold_channel || 'Sin indicar', c => c.sold_price_clp);
+  const costs = [{ k: 'Precio de compra', v: 0 }, { k: 'Precio de venta', v: 0 }]; for (const c of cards.filter(c => FILTERS.venta[1](c) && c.price_clp && known(c))) { costs[0].v += cost(c); costs[1].v += c.price_clp; }
+  // Sugerencias: salen de los mismos datos del gráfico y cambian solas.
+  const best = wk.reduce((x, w) => w.v > x.v ? w : x, wk[0]), now = wk[wk.length - 1], tips = {};
+  if (best.v) tips.week = best === now ? `esta es tu mejor semana, con ${clp(now.v)}. Repite lo que publicaste estos días.` : `tu mejor semana fue la del ${day(best.k)}, con ${clp(best.v)}. Esta llevas ${clp(now.v)}. Revisa qué publicaste esa semana y vuelve a hacerlo.`;
+  const hidden = nUnits(store.filter(c => !c.is_listed)), noPrice = nUnits(stock.filter(c => !c.price_clp));
+  if (hidden) tips.state = `publica las ${hidden} que están sin publicar: hoy nadie las puede comprar.${noPrice ? ` A ${noPrice} les falta el precio.` : ''}`; else if (noPrice) tips.state = `ponles precio a las ${noPrice} cartas que no tienen.`;
+  const cheap = ranges[0], allN = sum(ranges, x => x.n), allV = sum(ranges, x => x.worth);
+  if (allV && cheap.n / allN > .4) tips.price = `las de $1.000 o menos son el ${Math.round(cheap.n / allN * 100)}% de tus cartas, pero solo el ${Math.round(cheap.worth / allV * 100)}% del valor. Véndelas en lotes por equipo o selección, para no hacer una entrega por cada $1.000.`;
+  const hot = ranges.filter(x => x.gone >= 3).sort((x, y) => y.rate - x.rate)[0];
+  if (hot) tips.rate = `las de ${hot.k[0].toLowerCase() + hot.k.slice(1)} son las que mejor salen: vendiste ${hot.gone} de ${hot.gone + hot.ready}. Dales prioridad en Instagram y Marketplace, y al comprar.`;
+  const byVal = group(stock, c => c.collection, val), bySold = group(sold, c => c.collection, c => c.sold_price_clp), stuck = group(stock.filter(c => c.ship_status === 'recibida'), c => c.collection, val).find(g => g.n >= 5 && g.k !== 'Cartas a $1.000' && g.k !== 'Sin colección' && !bySold.some(x => x.k === g.k));
+  if (stuck) tips.stock = `de ${esc(stuck.k)} tienes ${stuck.n} cartas por ${clp(stuck.v)} y ninguna venta registrada. Muéstralas juntas en una publicación o arma un lote.`;
+  const again = bySold.filter(g => g.k !== 'Cartas a $1.000' && g.n > 1).map(g => ({ g, left: byVal.find(x => x.k === g.k) })).find(x => x.left);
+  if (again) tips.sold = `${esc(again.g.k)} ya te dio ${clp(again.g.v)} y te ${again.left.n === 1 ? 'queda 1 carta' : `quedan ${again.left.n} cartas`}. Publícalas primero.`;
+  const floor = sum(cards.filter(c => FILTERS.venta[1](c) && c.price_clp && known(c)), c => up100(cost(c) * 1.3));
+  if (costs[1].v > floor) { tips.cost = `si una no se mueve, puedes bajarla hasta su mínimo y seguir ganando 30%. Lo ves en Cartas, al tocar “Editar”. En total, tu mínimo es ${clp(floor)}.`; }
+  costs.push({ k: 'Ganancia (venta menos compra)', v: Math.max(0, costs[1].v - costs[0].v) });
+  const blind = sold.filter(c => !c.sold_channel).length;
+  if (blind) tips.channel = `${blind === sold.length ? 'ninguna venta dice' : `${blind} de tus ${sold.length} ventas no dicen`} por dónde se vendió. Anótalo en las próximas y sabrás si te conviene más Instagram, Marketplace o la web.`;
+  else if (channels.length > 1) tips.channel = `${esc(channels[0].k)} es tu canal más fuerte, con ${clp(channels[0].v)}.`;
+  $('charts').innerHTML = `<div class="ch">
+  ${fig('Ventas por semana', `Últimas 8 semanas, según el lunes en que empiezan${old ? `. ${old} ventas son anteriores` : ''}`, `<div class="vb">${wk.map(w => `<div title="Semana del ${day(w.k)}: ${clp(w.v)}, ${plural(w.n, 'venta', 'ventas')}">${w.v ? '$' + Math.round(w.v / 1000) + ' mil' : ''}<i style="height:${w.v / mx * 150}px"></i><small>${day(w.k)}</small></div>`).join('')}</div>`, tips.week, true)}
+  ${fig('Qué precios se venden mejor', 'De cada 100 cartas de ese precio, cuántas vendiste', hbars(ranges.map(x => ({ ...x, v: x.rate })), v => Math.round(v) + '%', x => `${x.gone} de ${x.gone + x.ready}`), tips.rate)}
+  ${fig('Cartas por vender según precio', 'Cantidad de cartas', hbars(ranges.map(x => ({ ...x, v: x.n })), v => v.toLocaleString('es-CL')), tips.price)}
+  ${fig('Colecciones que más has vendido', 'Total vendido', hbars(biggest(bySold, 8), clp, n), tips.sold)}
+  ${fig('Colecciones con más valor por vender', 'A tu precio', hbars(biggest(byVal, 8), clp, n), tips.stock)}
+  ${fig('Dónde está tu inventario', 'Cantidad de cartas', hbars(state, v => v.toLocaleString('es-CL')), tips.state)}
+  ${fig('Compradas afuera: compra, venta y ganancia', 'Solo las que están por vender', hbars(costs, clp), tips.cost)}
+  ${fig('Ventas por canal', 'Total vendido', hbars(channels, clp, n), tips.channel, true)}</div>`;
+}
+
+// ---- Formularios ----
+const fill = (form, row) => { for (const el of form.elements) if (el.name) { const v = row[el.name]; if (el.type === 'checkbox') el.checked = !!v; else el.value = v == null ? '' : 'money' in el.dataset ? Number(v).toLocaleString('es-CL', { useGrouping: 'always' }) : v; } };
+const open = (id, title) => { const d = $('d-' + id); d.querySelector('[data-err]').textContent = ''; if (title) $(id + '-h').textContent = title; for (const b of d.querySelectorAll('.danger')) { b.textContent = 'Eliminar'; b.classList.toggle('hidden', !editing); } d.showModal(); d.scrollTop = 0; };
+const replace = rows => { for (const r of rows) { const i = cards.findIndex(c => c.id === r.id); if (i < 0) cards.push(r); else cards[i] = r; } };
+function onSave(id, work) { // el diálogo solo se cierra si la base guardó
+  $('f-' + id).addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, err = f.querySelector('[data-err]'), b = f.querySelector('[type=submit]'); err.textContent = ''; b.disabled = true;
+    try { const msg = await work(f.elements); $('d-' + id).close(); draw(); toast(msg); } catch (x) { err.textContent = 'No se guardó: ' + x.message; } finally { b.disabled = false; }
+  });
+}
+function twoStep(b, label) { if (b.dataset.sure) { delete b.dataset.sure; return true; } const old = b.textContent; b.dataset.sure = 1; b.textContent = label; setTimeout(() => { if (b.dataset.sure) { delete b.dataset.sure; b.textContent = old; } }, 4000); return false; }
+
+function cardForm(c) {
+  editing = c || null; $('cols').innerHTML = [...new Set(all().map(x => x.collection).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">`).join('');
+  fill($('f-card'), c || { purpose: 'venta', ship_status: 'en_camino', bought_at: today(), source: 'eBay' });
+  cardNote(); open('card', c ? 'Editar carta' : 'Nueva carta');
+}
+function cardNote() {
+  const f = $('f-card').elements, own = digits(f.cost_clp.value), total = (own || 0) + (digits(f.shipping_clp.value) || 0), p = digits(f.price_clp.value);
+  $('card-n').innerHTML = own == null ? 'Anota el costo para ver cuánto ganas.' : `Te cuesta ${clp(total)}. ` + (f.purpose.value !== 'venta' ? '' : `Mínimo <button type="button" class="ghost" data-price="${up100(total * 1.3)}">${clp(up100(total * 1.3))}</button> Al doble <button type="button" class="ghost" data-price="${up100(total * 2)}">${clp(up100(total * 2))}</button>${p ? `<br>A ${clp(p)} ganas ${sign(p - total)}.` : ''}`);
+}
+$('f-card').addEventListener('input', cardNote);
+$('card-n').onclick = e => { const p = e.target.dataset.price; if (p) { $('f-card').elements.price_clp.value = Number(p).toLocaleString('es-CL', { useGrouping: 'always' }); cardNote(); } };
+onSave('card', async f => {
+  if (f.arrives_from.value && f.arrives_to.value && f.arrives_from.value > f.arrives_to.value) throw new Error('las fechas de llegada están al revés.');
+  const row = { name: f.name.value.trim(), purpose: f.purpose.value, ship_status: f.ship_status.value, collection: f.collection.value.trim() || null, cost_clp: digits(f.cost_clp.value), shipping_clp: digits(f.shipping_clp.value) || 0, price_clp: digits(f.price_clp.value), bought_at: f.bought_at.value || null, source: f.source.value.trim() || null, arrives_from: f.arrives_from.value || null, arrives_to: f.arrives_to.value || null, is_listed: f.is_listed.checked, notes: f.notes.value.trim() || null };
+  if (!row.name) throw new Error('falta el nombre de la carta.');
+  replace(editing ? await db.update(CARDS, [editing.id], row) : [await db.insert(CARDS, row)]); return 'Carta guardada';
+});
+$('card-del').onclick = async e => { if (!twoStep(e.target, 'Sí, eliminar')) return; try { await db.remove(CARDS, editing.id); cards = cards.filter(c => c.id !== editing.id); $('d-card').close(); draw(); toast('Carta eliminada'); } catch (x) { toast('No se eliminó: ' + x.message, true); } };
+
+function saleForm(c) {
+  editing = c || null; const f = $('f-sale'), stock = cards.filter(x => x.purpose === 'venta' && !x.sold_at).sort((a, b) => a.name.localeCompare(b.name));
+  f.elements.card_id.innerHTML = '<option value="">Otra cosa (no está en la lista)</option>' + stock.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  fill(f, c ? { ...c, sold_price_clp: c.sold_price_clp ?? c.price_clp, sold_at: c.sold_at || today() } : { sold_at: today() });
+  f.elements.card_id.value = ''; freeSale(); saleNote(); open('sale', c ? c.name : 'Nueva venta');
+}
+const saleCard = () => editing || cards.find(c => c.id === $('f-sale').elements.card_id.value) || null;
+const askCost = () => { const c = saleCard(); return !c || !known(c) || !!c.store_key; }; // las ventas de la tienda llegan sin costo
+function freeSale() { const free = !saleCard(), f = $('f-sale').elements; f.card_id.parentElement.classList.toggle('hidden', !!editing); f.name.parentElement.classList.toggle('hidden', !free); f.cost_clp.parentElement.classList.toggle('hidden', !askCost()); f.name.required = free; }
+function saleNote() {
+  const f = $('f-sale').elements, c = saleCard(), p = digits(f.sold_price_clp.value), own = askCost() ? digits(f.cost_clp.value) : cost(c);
+  $('sale-n').innerHTML = p == null ? 'Anota el precio para ver cuánto ganas.' : own == null ? 'Sin costo anotado no se puede calcular la ganancia.' : (g => `Te costó ${clp(own)}. ${g < 0 ? 'Pierdes' : 'Ganas'} ${sign(g)}.`)(p - (digits(f.sold_fee_clp.value) || 0) - own);
+}
+$('f-sale').elements.card_id.onchange = () => { const c = saleCard(); if (c?.price_clp) $('f-sale').elements.sold_price_clp.value = c.price_clp.toLocaleString('es-CL', { useGrouping: 'always' }); freeSale(); };
+for (const ev of ['input', 'change']) $('f-sale').addEventListener(ev, saleNote);
+onSave('sale', async f => {
+  const c = saleCard(), price = digits(f.sold_price_clp.value); if (price == null) throw new Error('falta el precio de venta.');
+  const sale = { sold_price_clp: price, sold_at: f.sold_at.value, sold_channel: f.sold_channel.value || null, sold_fee_clp: digits(f.sold_fee_clp.value) || 0, buyer: f.buyer.value.trim() || null };
+  if (c && askCost()) sale.cost_clp = digits(f.cost_clp.value);
+  if (!c && !f.name.value.trim()) throw new Error('falta qué vendiste.');
+  replace(c ? await db.update(CARDS, [c.id], sale) : [await db.insert(CARDS, { name: f.name.value.trim(), cost_clp: digits(f.cost_clp.value), purpose: 'venta', ship_status: 'recibida', ...sale })]); return 'Venta guardada';
+});
+
+function expForm(x) { editing = x || null; fill($('f-exp'), x || { movement_date: today(), category: 'Envío a cliente' }); open('exp', x ? 'Editar gasto' : 'Nuevo gasto'); }
+onSave('exp', async f => {
+  const amount = digits(f.amount_clp.value); if (!amount) throw new Error('falta el monto.');
+  const row = { amount_clp: amount, movement_date: f.movement_date.value, category: f.category.value, description: f.description.value.trim() };
+  if (editing) { const [r] = await db.update(CASH, [editing.id], row); exps = exps.map(x => x.id === r.id ? r : x); } else exps.push(await db.insert(CASH, { movement_type: 'expense', ...row })); return 'Gasto guardado';
+});
+$('exp-del').onclick = async e => { if (!twoStep(e.target, 'Sí, eliminar')) return; try { await db.remove(CASH, editing.id); exps = exps.filter(x => x.id !== editing.id); $('d-exp').close(); draw(); toast('Gasto eliminado'); } catch (x) { toast('No se eliminó: ' + x.message, true); } };
+
+$('mship').onclick = () => { editing = null; $('f-ship').reset(); $('ship-t').textContent = `Se divide en partes iguales entre las ${picked.size} cartas seleccionadas y se suma al costo de cada una.`; $('ship-n').textContent = 'Anota el total.'; open('ship'); };
+$('f-ship').addEventListener('input', e => { const t = digits($('f-ship').elements.total.value); $('ship-n').textContent = t ? `Cerca de ${clp(t / picked.size)} por carta.` : 'Anota el total.'; });
+onSave('ship', async f => { const t = digits(f.total.value); if (!t) throw new Error('falta el total.'); await db.split([...picked], t); cards = await db.list(CARDS); picked.clear(); return 'Envío repartido'; });
+$('mrec').onclick = async e => { e.target.disabled = true; try { replace(await db.update(CARDS, [...picked], { ship_status: 'recibida' })); picked.clear(); draw(); toast('Marcadas como recibidas'); } catch (x) { toast('No se guardó: ' + x.message, true); } finally { e.target.disabled = false; } };
+$('mclear').onclick = () => { picked.clear(); drawCards(); };
+
+// ---- Eventos ----
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset, find = id => cards.find(c => c.id === id);
+  if (d.tab) { tab = d.tab; draw(); } else if (d.new) ({ sale: saleForm, card: cardForm, exp: expForm })[d.new]();
+  else if (d.edit) cardForm(find(d.edit)); else if (d.sell) saleForm(find(d.sell)); else if (d.exp) expForm(exps.find(x => x.id === d.exp));
+  else if ('more' in d) { limit += 40; drawCards(); } else if ('close' in d) b.closest('dialog').close();
+  else if (d.undo && twoStep(b, 'Sí, anular')) { try { replace(await db.update(CARDS, [d.undo], { sold_at: null, sold_price_clp: null, sold_channel: null, sold_fee_clp: 0, buyer: null })); draw(); toast('Venta anulada: la carta vuelve a estar por vender'); } catch (x) { toast('No se anuló: ' + x.message, true); } }
+});
+document.addEventListener('input', e => { const el = e.target; if ('money' in (el.dataset || {})) { const n = digits(el.value); el.value = n == null ? '' : n.toLocaleString('es-CL', { useGrouping: 'always' }); } }, true);
+$('clist').addEventListener('change', e => { const id = e.target.dataset.pick; if (id) { e.target.checked ? picked.add(id) : picked.delete(id); drawPicked(); } });
+$('q').oninput = $('filter').onchange = $('order').onchange = () => { limit = 40; drawCards(); }; $('period').onchange = drawSummary;
+$('csv').onclick = () => {
+  const cols = { Carta: c => c.name, Para: c => c.purpose, Estado: c => SHIP[c.ship_status][0], Colección: c => c.collection, Unidades: c => c.units || 1, 'Costo final': c => known(c) ? cost(c) : '', 'Mi precio': c => c.price_clp, Comprada: c => c.bought_at, 'Llega hasta': c => c.arrives_to, Vendida: c => c.sold_at, 'Precio vendido': c => c.sold_price_clp, Canal: c => c.sold_channel, Ganancia: c => c.sold_at && known(c) ? profit(c) : '' };
+  const q = v => { let s = String(v ?? ''); if (/^[=+@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const csv = '\ufeff' + Object.keys(cols).map(q).join(';') + '\n' + shownCards().map(c => Object.values(cols).map(f => q(f(c))).join(';')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'wizzcards-erp.csv'; a.click();
+};
+boot();
+</script></body></html>
