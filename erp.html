@@ -12,10 +12,10 @@
 label{display:block;margin:12px 0 0;color:#dce8fa;font-size:14px}
 input,select,textarea{width:100%;margin-top:5px;padding:10px;background:var(--deep);color:#fff;border:1px solid var(--line);border-radius:5px;font:inherit;min-height:42px}
 input[type=date]{color-scheme:dark}input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--blue)}
-button{cursor:pointer;min-height:42px;padding:9px 14px;background:var(--blue);color:#fff;border:1px solid var(--cyan);border-radius:4px;font:inherit;font-weight:bold}
+button{cursor:pointer;min-height:42px;padding:9px 14px;background:var(--blue);color:#fff;border:1px solid var(--cyan);border-radius:4px;font:inherit;font-weight:bold}[data-new]{white-space:nowrap}
 button.ghost{background:transparent;border-color:var(--line)}button.danger{background:transparent;border-color:var(--bad);color:var(--bad)}button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);margin-top:18px;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);margin-top:18px;border-bottom:1px solid var(--line)}
 .tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);padding:10px 4px}.tabs button[aria-selected=true]{color:#fff;border-color:var(--gold)}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}.bar>input,.bar>select{margin:0;flex:1;min-width:150px}.bar .sp{flex:1}
 .hero{margin-top:18px;padding:20px;background:var(--card);border:1px solid var(--line)}.hero .n{font-size:40px;font-weight:900;margin:4px 0;font-variant-numeric:tabular-nums}
@@ -34,7 +34,7 @@ dialog{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overfl
 .g{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:end}.g .w{grid-column:1/-1}.chk{display:flex;align-items:center;gap:10px;min-height:42px}
 .note{margin:12px 0 0;padding:10px 12px;background:var(--deep);font-size:14px;line-height:1.5;min-height:40px}.note button{min-height:0;padding:3px 8px;font-size:13px}.err{color:var(--bad)}.end{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.end .sp{flex:1}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0f4d2c;color:#fff;padding:12px 18px;border-radius:5px;z-index:5;max-width:90vw}#toast.err{background:#7d1212;color:#fff}
-@media(max-width:700px){#period,#q{flex-basis:100%!important}.bar [data-new]{flex:1}.it{grid-template-columns:auto 1fr}.it.nosel{grid-template-columns:1fr}.num{grid-column:1/-1;text-align:left;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.acts{grid-column:1/-1}.acts button{flex:1}.hero .n{font-size:34px}.stats{grid-template-columns:1fr 1fr}.stats div{border-bottom:1px solid #1e4b9166}.buy{font-size:14px}.buy td,.buy th{padding-inline:5px}.tabs{margin-inline:-8px}.tabs button{font-size:13px;padding-inline:0}.ch{grid-template-columns:1fr}}
+@media(max-width:700px){#period,#q{flex-basis:100%!important}.bar [data-new]{flex:1}.it{grid-template-columns:auto 1fr}.it.nosel{grid-template-columns:1fr}.num{grid-column:1/-1;text-align:left;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.acts{grid-column:1/-1}.acts button{flex:1}.hero .n{font-size:34px}.stats{grid-template-columns:1fr 1fr}.stats div{border-bottom:1px solid #1e4b9166}.buy{font-size:14px}.buy td,.buy th{padding-inline:5px}.tabs{margin-inline:-8px;grid-template-columns:repeat(3,1fr)}.tabs button{font-size:13px;padding-inline:0}.ch{grid-template-columns:1fr}}
 </style></head><body><main class="wrap">
 <div class="top"><div class="brand">WIZZCARDS<small>ERP · SOLO ADMINISTRADOR</small></div><div class="bar" style="margin:0"><a href="index.html">Ir a la tienda ↗</a><button class="ghost" id="out">Salir</button></div></div>
 
@@ -42,7 +42,7 @@ dialog{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overfl
 <form id="lf"><label>Correo<input id="le" type="email" required autocomplete="username"></label><label>Contraseña<input id="lp" type="password" required autocomplete="current-password"></label><div class="end"><button>Entrar</button></div></form><p class="mut" id="ls" role="status"></p></section>
 
 <div id="main" class="hidden">
-<div class="tabs" role="tablist"><button role="tab" data-tab="resumen">Resumen</button><button role="tab" data-tab="cartas">Cartas</button><button role="tab" data-tab="ventas">Ventas</button><button role="tab" data-tab="gastos">Gastos</button><button role="tab" data-tab="graficos">Gráficos</button></div>
+<div class="tabs" role="tablist"><button role="tab" data-tab="resumen">Resumen</button><button role="tab" data-tab="cartas">Cartas</button><button role="tab" data-tab="importacion">Importación</button><button role="tab" data-tab="ventas">Ventas</button><button role="tab" data-tab="gastos">Gastos</button><button role="tab" data-tab="graficos">Gráficos</button></div>
 
 <section id="t-resumen">
 <div class="bar"><select id="period" aria-label="Período"></select><button data-new="sale">+ Venta</button><button class="ghost" data-new="card">+ Carta</button><button class="ghost" data-new="exp">+ Gasto</button></div>
@@ -53,6 +53,8 @@ dialog{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overfl
 <div class="bar"><span class="mut" id="ccount"></span><span class="sp"></span><button class="ghost" id="csv">Descargar Excel (CSV)</button><button data-new="card">+ Carta</button></div>
 <div id="clist"></div>
 <div class="multi bar hidden" id="multi"><b id="mcount"></b><span class="sp"></span><button id="mrec">Marcar recibidas</button><button id="mship">Repartir envío</button><button class="ghost" id="mclear">Quitar selección</button></div></section>
+
+<section id="t-importacion" class="hidden"><div class="bar"><h1>Cartas en importación</h1><span class="sp"></span><button data-new="card">+ Carta</button></div><div id="ilist"></div></section>
 
 <section id="t-ventas" class="hidden"><div class="bar"><h1>Ventas</h1><span class="sp"></span><button data-new="sale">+ Venta</button></div><div id="slist"></div></section>
 <section id="t-gastos" class="hidden"><div class="bar"><h1>Gastos</h1><span class="sp"></span><button data-new="exp">+ Gasto</button></div><p class="mut">Envíos a clientes, toploaders, comisiones, cajas para abrir. El envío de tus compras a Chile se carga en Cartas, con “Repartir envío”, para que entre al costo de cada una.</p><div id="elist"></div></section>
@@ -146,7 +148,7 @@ $('out').onclick = async () => { await db.logout(); location.reload(); };
 // ---- Dibujo ----
 function draw() {
   for (const b of document.querySelectorAll('[data-tab]')) { b.setAttribute('aria-selected', b.dataset.tab === tab); $('t-' + b.dataset.tab).classList.toggle('hidden', b.dataset.tab !== tab); }
-  ({ resumen: drawSummary, cartas: drawCards, ventas: drawSales, gastos: drawExps, graficos: drawCharts })[tab]();
+  ({ resumen: drawSummary, cartas: drawCards, importacion: drawImport, ventas: drawSales, gastos: drawExps, graficos: drawCharts })[tab]();
 }
 const months = () => [...new Set([...cards.flatMap(c => [c.bought_at, c.sold_at]), ...exps.map(x => x.movement_date), today()].filter(Boolean).map(d => d.slice(0, 7)))].sort().reverse();
 function totals(m) {
@@ -198,6 +200,15 @@ function drawCards() {
   drawPicked();
 }
 function drawPicked() { $('multi').classList.toggle('hidden', !picked.size); $('mcount').textContent = picked.size + (picked.size === 1 ? ' seleccionada' : ' seleccionadas'); }
+function drawImport() { // todo lo comprado que todavía no llega, separado por tienda
+  const v = cards.filter(FILTERS.transito[1]), sell = v.filter(c => c.purpose === 'venta' && !c.sold_at && c.price_clp && known(c)), from = c => c.source || 'Otra compra';
+  const groups = [...new Set(v.map(from))].sort();
+  $('ilist').innerHTML = !v.length ? '<p class="mut">No hay cartas en camino. Cuando compres, agrégala con “+ Carta” y déjala “En camino”.</p>' : `<div class="stats" style="margin-top:16px"><div><span class="mut">Por llegar</span><b>${plural(v.length, 'carta', 'cartas')}</b></div><div><span class="mut">Te costaron</span><b>${clp(sum(v, cost))}</b></div><div><span class="mut">Para vender, a tu precio</span><b>${clp(sum(sell, c => c.price_clp))}</b><span class="mut">${plural(sell.length, 'carta', 'cartas')}</span></div><div><span class="mut">Ganancia esperada</span><b>${sign(sum(sell, expected))}</b></div></div>` + groups.map(g => {
+    const a = v.filter(c => from(c) === g).sort((x, y) => (x.arrives_to || '9').localeCompare(y.arrives_to || '9') || x.name.localeCompare(y.name));
+    return `<div class="bar" style="margin-top:28px"><h2 style="margin:0">${esc(g)}</h2><span class="mut">${plural(a.length, 'carta', 'cartas')} · ${clp(sum(a, cost))}</span><span class="sp"></span><button class="ghost" data-gotall="${esc(g)}">Llegaron todas</button></div>` + a.map(c => `<article class="it nosel"><div><b>${esc(c.name)}</b><div class="mut">${[c.arrives_to ? 'Llega ' + arrives(c) : 'Sin fecha de llegada', c.bought_at ? 'comprada el ' + day(c.bought_at) : '', c.seller].filter(Boolean).map(esc).join(' · ')}</div><span class="tag ${SHIP[c.ship_status][1]}">${SHIP[c.ship_status][0]}</span>${c.sold_at ? '<span class="tag ok">Ya vendida</span>' : c.purpose === 'coleccion' ? '<span class="tag">Mi colección</span>' : c.purpose === 'regalo' ? '<span class="tag">Regalo</span>' : ''}</div><div class="num"><strong>${known(c) ? clp(cost(c)) : 'Sin costo'}</strong><span class="mut">${c.purpose === 'venta' && !c.sold_at && c.price_clp ? 'La vendes a ' + clp(c.price_clp) : 'Costo'}</span></div><div class="acts"><button data-got="${c.id}">Llegó</button><button class="ghost" data-edit="${c.id}">Editar</button></div></article>`).join('');
+  }).join('');
+}
+async function arrived(b, ids) { b.disabled = true; try { replace(await db.update(CARDS, ids, { ship_status: 'recibida' })); draw(); toast(ids.length === 1 ? 'Carta recibida' : plural(ids.length, 'carta recibida', 'cartas recibidas')); } catch (x) { b.disabled = false; toast('No se guardó: ' + x.message, true); } }
 function drawSales() {
   const v = cards.filter(c => c.sold_at).sort((a, b) => b.sold_at.localeCompare(a.sold_at));
   $('slist').innerHTML = (v.length ? `<p class="mut">${v.length} ${v.length === 1 ? 'venta' : 'ventas'} por ${clp(sum(v, c => c.sold_price_clp))}</p>` : '') + (v.map(c => `<article class="it nosel"><div><b>${esc(c.name)}</b><div class="mut">${[day(c.sold_at), c.sold_channel, c.buyer].filter(Boolean).map(esc).join(' · ')}</div>${c.ship_status !== 'recibida' ? `<span class="tag wait">Aún no la tienes para entregar</span>` : ''}${c.store_key ? '<span class="tag">Vendida en la tienda</span>' : ''}${c.notes && c.store_key ? '<span class="tag wait">Fecha aproximada</span>' : ''}</div><div class="num"><strong>${clp(c.sold_price_clp)}</strong><span class="mut">Ganaste ${known(c) ? sign(profit(c)) : 'sin costo anotado'}</span></div><div class="acts"><button class="ghost" data-sell="${c.id}">Editar</button>${c.store_key ? '' : `<button class="danger" data-undo="${c.id}">Anular</button>`}</div></article>`).join('') || '<p class="mut">Todavía no hay ventas. Anota la primera con “+ Venta”.</p>');
@@ -333,6 +344,8 @@ document.addEventListener('click', async e => {
   if (d.tab) { tab = d.tab; draw(); } else if (d.new) ({ sale: saleForm, card: cardForm, exp: expForm })[d.new]();
   else if (d.edit) cardForm(find(d.edit)); else if (d.sell) saleForm(find(d.sell)); else if (d.exp) expForm(exps.find(x => x.id === d.exp));
   else if ('more' in d) { limit += 40; drawCards(); } else if ('close' in d) b.closest('dialog').close();
+  else if (d.got) arrived(b, [d.got]);
+  else if (d.gotall) { if (twoStep(b, 'Sí, llegaron todas')) arrived(b, cards.filter(c => FILTERS.transito[1](c) && (c.source || 'Otra compra') === d.gotall).map(c => c.id)); }
   else if (d.undo && twoStep(b, 'Sí, anular')) { try { replace(await db.update(CARDS, [d.undo], { sold_at: null, sold_price_clp: null, sold_channel: null, sold_fee_clp: 0, buyer: null })); draw(); toast('Venta anulada: la carta vuelve a estar por vender'); } catch (x) { toast('No se anuló: ' + x.message, true); } }
 });
 document.addEventListener('input', e => { const el = e.target; if ('money' in (el.dataset || {})) { const n = digits(el.value); el.value = n == null ? '' : n.toLocaleString('es-CL', { useGrouping: 'always' }); } }, true);
